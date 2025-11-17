@@ -1,24 +1,35 @@
 'use client';
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { MainSidebar } from '@/components/main-sidebar';
 import { UserNav } from '@/components/user-nav';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
-import { PlusCircle } from 'lucide-react';
-import { type User } from 'firebase/auth';
-
-// Mock user for display purposes since auth is removed
-const mockUser = {
-  displayName: 'Citizen User',
-  email: 'user@example.com',
-  photoURL: '',
-} as User;
+import { PlusCircle, Loader2 } from 'lucide-react';
+import { useUser } from '@/firebase';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex h-screen w-full items-center justify-center">
+        <Loader2 className="h-8 w-8 animate-spin" />
+      </div>
+    );
+  }
+  
   return (
     <SidebarProvider>
-      <MainSidebar user={mockUser} />
+      <MainSidebar user={user} />
       <div className="md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-20 transition-all duration-200">
         <SidebarInset>
             <header className="flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6 sticky top-0 z-30">
@@ -33,7 +44,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                             Report New Issue
                         </Link>
                     </Button>
-                    <UserNav user={mockUser} />
+                    <UserNav user={user} />
                 </div>
             </header>
             <main className="flex-1 overflow-auto p-4 sm:p-6">

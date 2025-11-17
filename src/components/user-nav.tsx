@@ -10,17 +10,39 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { User as FirebaseUser } from 'firebase/auth';
+import { User as FirebaseUser, signOut } from 'firebase/auth';
 import { useRouter } from 'next/navigation';
-import { Settings, User as UserIcon } from 'lucide-react';
+import { Settings, User as UserIcon, LogOut } from 'lucide-react';
 import Link from 'next/link';
+import { useAuth } from '@/firebase';
+import { useToast } from '@/hooks/use-toast';
 
 interface UserNavProps {
   user: FirebaseUser;
 }
 
 export function UserNav({ user }: UserNavProps) {
+  const auth = useAuth();
   const router = useRouter();
+  const { toast } = useToast();
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+      router.push('/');
+      toast({
+        title: 'Signed Out',
+        description: 'You have been successfully signed out.',
+      });
+    } catch (error) {
+      console.error('Sign out error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error Signing Out',
+        description: 'There was a problem signing you out. Please try again.',
+      });
+    }
+  };
 
   const getInitials = (name: string | null) => {
     if (!name) return 'U';
@@ -63,6 +85,11 @@ export function UserNav({ user }: UserNavProps) {
             </Link>
           </DropdownMenuItem>
         </DropdownMenuGroup>
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onClick={handleSignOut}>
+            <LogOut className="mr-2 h-4 w-4" />
+            <span>Log out</span>
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );

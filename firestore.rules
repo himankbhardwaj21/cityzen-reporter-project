@@ -30,10 +30,40 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Public access for development. Will be secured later.
+     * @description Controls access to user data, issue reports, and upvotes.
+     * @path /users/{userId}
+     * @allow (get, update) - A user can read or update their own profile.
+     * @allow (create) - A user can create their own profile.
+     * @allow (delete) - A user can delete their own account.
+     * @principle A user is the owner of their data.
      */
-    match /users/{userId}/{document=**} {
-      allow read, write: if true;
+    match /users/{userId} {
+      allow read, update, delete: if request.auth != null && request.auth.uid == userId;
+      allow create: if request.auth != null;
+
+      /**
+       * @description Controls access to issue reports.
+       * @path /users/{userId}/issueReports/{issueReportId}
+       * @allow (list, create) - An authenticated user can list their own reports and create new ones.
+       * @allow (get, update, delete) - The owner of an issue report can read, update, or delete it.
+       * @principle Users own their reported issues.
+       */
+      match /issueReports/{issueReportId} {
+        allow list, create: if request.auth != null && request.auth.uid == userId;
+        allow get, update, delete: if request.auth != null && request.auth.uid == userId;
+
+        /**
+         * @description Controls access to upvotes on an issue report.
+         * @path /users/{userId}/issueReports/{issueReportId}/upvotes/{upvoteId}
+         * @allow (list, create) - Any authenticated user can upvote an issue.
+         * @allow (delete) - A user can remove their own upvote.
+         * @principle Upvotes are public but can only be created/deleted by authenticated users.
+         */
+        match /upvotes/{upvoteId} {
+          allow list, create: if request.auth != null;
+          allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+        }
+      }
     }
 
     /**
@@ -45,9 +75,7 @@ service cloud.firestore {
      */
     match /departments/{departmentId} {
       allow get, list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     /**
@@ -59,9 +87,7 @@ service cloud.firestore {
      */
     match /slas/{slaId} {
       allow get, list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
 
     /**
@@ -73,9 +99,7 @@ service cloud.firestore {
      */
     match /publicServices/{publicServiceId} {
       allow get, list: if true;
-      allow create: if false;
-      allow update: if false;
-      allow delete: if false;
+      allow create, update, delete: if false;
     }
   }
 }

@@ -21,7 +21,8 @@
         },
         "rewardPoints": {
           "type": "number",
-          "description": "Number of reward points the user has earned."
+          "description": "Number of reward points the user has earned.",
+          "default": 0
         },
         "badge": {
           "type": "string",
@@ -223,7 +224,9 @@
     }
   },
   "auth": {
-    "providers": []
+    "providers": [
+      "email-password"
+    ]
   },
   "firestore": {
     "structure": [
