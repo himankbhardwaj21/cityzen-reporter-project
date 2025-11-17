@@ -35,8 +35,8 @@ export default function SignupPage() {
   async function onSubmit(values: z.infer<typeof signupSchema>) {
     const result = await handleSignUp(values);
     if (result.success) {
-      toast({ title: 'Success', description: 'Account created successfully. Please log in.' });
-      router.push('/login');
+      toast({ title: 'Success', description: 'Account created successfully.' });
+      router.push('/dashboard');
     } else {
       toast({
         variant: 'destructive',
