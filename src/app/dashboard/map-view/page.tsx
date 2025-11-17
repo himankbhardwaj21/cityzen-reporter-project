@@ -1,7 +1,9 @@
+
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
 import { Map as MapIcon, LocateFixed, AlertCircle } from "lucide-react";
 import { Map, Marker } from "pigeon-maps";
 import { useToast } from "@/hooks/use-toast";
@@ -11,7 +13,7 @@ export default function MapViewPage() {
   const [error, setError] = useState<string | null>(null);
   const { toast } = useToast();
 
-  useEffect(() => {
+  const handleLocationClick = () => {
     if ('geolocation' in navigator) {
       navigator.geolocation.getCurrentPosition(
         (position) => {
@@ -41,7 +43,7 @@ export default function MapViewPage() {
         description: "Your browser does not support geolocation.",
       });
     }
-  }, [toast]);
+  };
 
   // Center of India
   const indiaCenter: [number, number] = [20.5937, 78.9629];
@@ -65,6 +67,14 @@ export default function MapViewPage() {
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
         )}
+        {!location && (
+            <div className="mb-4">
+                <Button onClick={handleLocationClick}>
+                    <LocateFixed className="mr-2 h-4 w-4" />
+                    Allow Current Location
+                </Button>
+            </div>
+        )}
         <div className="h-[60vh] w-full rounded-md overflow-hidden border">
           <Map
             defaultCenter={indiaCenter}
@@ -85,7 +95,7 @@ export default function MapViewPage() {
             <LocateFixed className="h-4 w-4" />
             {location 
                 ? `Your Location: ${location.latitude.toFixed(4)}, ${location.longitude.toFixed(4)}`
-                : 'Accessing your live location...'
+                : 'Click the button to show your live location.'
             }
         </div>
       </CardContent>
