@@ -34,7 +34,8 @@ export default function LoginPage() {
     const result = await handleSignIn(values);
     if (result.success) {
       toast({ title: 'Success', description: 'Logged in successfully.' });
-      router.push('/dashboard');
+      router.replace('/dashboard');
+      router.refresh();
     } else {
       toast({
         variant: 'destructive',
@@ -48,7 +49,8 @@ export default function LoginPage() {
     const result = await handleGoogleSignIn();
     if (result.success) {
       toast({ title: 'Success', description: 'Logged in successfully with Google.' });
-      router.push('/dashboard');
+      router.replace('/dashboard');
+      router.refresh();
     } else {
       toast({
         variant: 'destructive',
