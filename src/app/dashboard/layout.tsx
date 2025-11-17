@@ -1,8 +1,8 @@
 'use client';
 import { type ReactNode, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
-import { MainSidebar } from '@/components/main-sidebar';
+import { MainSidebar, citizenMenu, adminMenu, servicesMenu, footerMenu } from '@/components/main-sidebar';
 import { UserNav } from '@/components/user-nav';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
@@ -12,12 +12,17 @@ import { useUser } from '@/firebase';
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!isUserLoading && !user) {
       router.push('/login');
     }
   }, [user, isUserLoading, router]);
+
+  const allMenuItems = [...citizenMenu, ...adminMenu, ...servicesMenu, ...footerMenu];
+  const currentPage = allMenuItems.find((item) => item.href === pathname);
+  const pageTitle = currentPage ? currentPage.label : 'Dashboard';
 
   if (isUserLoading || !user) {
     return (
@@ -35,7 +40,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <header className="flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6 sticky top-0 z-30">
                 <SidebarTrigger className="md:hidden" />
                 <div className="flex-1">
-                    <h1 className="font-semibold text-lg">Dashboard</h1>
+                    <h1 className="font-semibold text-lg">{pageTitle}</h1>
                 </div>
                 <div className="flex items-center gap-4">
                     <Button asChild size="sm" className="gap-2 hidden sm:flex">
