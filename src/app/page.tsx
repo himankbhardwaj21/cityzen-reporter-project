@@ -15,14 +15,9 @@ export default function LandingPage() {
           <span className="ml-3 text-xl font-semibold">CityZen Reporter</span>
         </Link>
         <nav className="ml-auto flex gap-4 sm:gap-6">
-          <Button variant="ghost" asChild>
-            <Link href="/login" prefetch={false}>
-              Login
-            </Link>
-          </Button>
           <Button asChild>
-            <Link href="/signup" prefetch={false}>
-              Sign Up
+            <Link href="/dashboard" prefetch={false}>
+              Go to App
             </Link>
           </Button>
         </nav>
@@ -49,13 +44,8 @@ export default function LandingPage() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4 justify-center">
               <Button size="lg" asChild className="bg-accent hover:bg-accent/90 text-accent-foreground">
-                <Link href="/signup" prefetch={false}>
-                  Get Started
-                </Link>
-              </Button>
-               <Button size="lg" variant="secondary" asChild>
                 <Link href="/dashboard" prefetch={false}>
-                  Go to Dashboard
+                  Get Started
                 </Link>
               </Button>
             </div>

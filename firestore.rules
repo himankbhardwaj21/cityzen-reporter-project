@@ -30,94 +30,10 @@ service cloud.firestore {
   match /databases/{database}/documents {
 
     /**
-     * @description Controls access to user profile documents.
-     * @path /users/{userId}
-     * @allow (create) - Authenticated user can create their own profile if the userId matches their auth UID.
-     * @allow (get, update, delete) - Authenticated user can read, update, and delete their own profile if the userId matches their auth UID.
-     * @deny (create) - An unauthenticated user cannot create a user profile.
-     * @deny (get, update, delete) - An unauthenticated user cannot read, update, or delete any user profile.
-     * @deny (create) - An authenticated user cannot create a user profile with an ID that does not match their own UID.
-     * @deny (update, delete) - An authenticated user cannot update or delete a profile with an ID that does not match their own UID.
-     * @principle Enforces document ownership for user profiles.
+     * @description Public access for development. Will be secured later.
      */
-    match /users/{userId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if false;
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.id == userId;
-      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Controls access to issue reports submitted by users.
-     * @path /users/{userId}/issueReports/{issueReportId}
-     * @allow (create) - Authenticated user can create an issue report under their user ID, validating the userId matches their auth UID.
-     * @allow (get, update, delete) - Authenticated user can read, update, and delete their own issue reports.
-     * @allow (list) - Authenticated user can list their own issue reports.
-     * @deny (create) - An unauthenticated user cannot create an issue report.
-     * @deny (get, update, delete) - An unauthenticated user cannot read, update, or delete issue reports they don't own.
-     * @principle Enforces document ownership for issue reports.
-     */
-    match /users/{userId}/issueReports/{issueReportId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if isSignedIn() && isOwner(userId);
-      allow create: if isSignedIn() && isOwner(userId) && request.resource.data.userId == userId;
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
-    }
-
-    /**
-     * @description Controls access to upvotes for issue reports.
-     * @path /users/{userId}/issueReports/{issueReportId}/upvotes/{upvoteId}
-     * @allow (create) - Authenticated user can create an upvote under their user ID, validating the userId matches their auth UID.
-     * @allow (get, update, delete) - Authenticated user can read, update, and delete their own upvotes.
-     * @allow (list) - Authenticated user can list upvotes for their own issue reports.
-     * @deny (create) - An unauthenticated user cannot create an upvote.
-     * @deny (get, update, delete) - An unauthenticated user cannot read, update, or delete upvotes they don't own.
-     * @principle Enforces document ownership for upvotes.
-     */
-    match /users/{userId}/issueReports/{issueReportId}/upvotes/{upvoteId} {
-      function isSignedIn() {
-        return request.auth != null;
-      }
-
-      function isOwner(userId) {
-        return request.auth.uid == userId;
-      }
-
-      function isExistingOwner(userId) {
-        return isOwner(userId) && resource != null;
-      }
-
-      allow get: if isSignedIn() && isOwner(userId);
-      allow list: if isSignedIn() && isOwner(userId);
-      allow create: if isSignedIn() && request.resource.data.userId == request.auth.uid;
-      allow update: if isExistingOwner(userId);
-      allow delete: if isExistingOwner(userId);
+    match /users/{userId}/{document=**} {
+      allow read, write: if true;
     }
 
     /**
