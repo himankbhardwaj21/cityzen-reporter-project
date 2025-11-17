@@ -7,10 +7,10 @@ import {
   signInWithPopup,
   signOut as firebaseSignOut,
   updateProfile,
+  getAuth,
 } from 'firebase/auth';
-import { getSdks } from '@/firebase';
 import { z } from 'zod';
-import { initializeApp } from 'firebase/app';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { firebaseConfig } from '@/firebase/config';
 
 const signupSchema = z.object({
@@ -55,8 +55,8 @@ function getErrorMessage(error: unknown): string {
 }
 
 function getAuthForServer() {
-    const app = initializeApp(firebaseConfig);
-    return getSdks(app).auth;
+    const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
+    return getAuth(app);
 }
 
 export async function handleSignUp(values: z.infer<typeof signupSchema>): Promise<AuthResult> {
