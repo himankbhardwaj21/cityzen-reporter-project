@@ -3,8 +3,6 @@
 import {
   createUserWithEmailAndPassword,
   signInWithEmailAndPassword,
-  GoogleAuthProvider,
-  signInWithPopup,
   signOut as firebaseSignOut,
   updateProfile,
   getAuth,
@@ -76,17 +74,6 @@ export async function handleSignIn(values: z.infer<typeof loginSchema>): Promise
     const auth = getAuthForServer();
   try {
     await signInWithEmailAndPassword(auth, values.email, values.password);
-    return { success: true };
-  } catch (error) {
-    return { success: false, error: getErrorMessage(error) };
-  }
-}
-
-export async function handleGoogleSignIn(): Promise<AuthResult> {
-  const auth = getAuthForServer();
-  const provider = new GoogleAuthProvider();
-  try {
-    await signInWithPopup(auth, provider);
     return { success: true };
   } catch (error) {
     return { success: false, error: getErrorMessage(error) };

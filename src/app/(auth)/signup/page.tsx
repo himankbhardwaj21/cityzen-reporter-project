@@ -10,8 +10,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { handleSignUp, handleGoogleSignIn } from '@/app/actions/auth';
-import { Logo, GoogleIcon } from '@/components/icons';
+import { handleSignUp } from '@/app/actions/auth';
+import { Logo } from '@/components/icons';
 
 const signupSchema = z.object({
   fullName: z.string().min(2, { message: 'Full name must be at least 2 characters.' }),
@@ -36,21 +36,7 @@ export default function SignupPage() {
     const result = await handleSignUp(values);
     if (result.success) {
       toast({ title: 'Success', description: 'Account created successfully.' });
-      router.push('/dashboard');
-    } else {
-      toast({
-        variant: 'destructive',
-        title: 'Error',
-        description: result.error,
-      });
-    }
-  }
-
-  async function onGoogleSignIn() {
-    const result = await handleGoogleSignIn();
-    if (result.success) {
-      toast({ title: 'Success', description: 'Signed up successfully with Google.' });
-      router.push('/dashboard');
+      router.replace('/dashboard');
     } else {
       toast({
         variant: 'destructive',
@@ -114,18 +100,6 @@ export default function SignupPage() {
             </Button>
           </form>
         </Form>
-         <div className="relative my-6">
-          <div className="absolute inset-0 flex items-center">
-            <span className="w-full border-t" />
-          </div>
-          <div className="relative flex justify-center text-xs uppercase">
-            <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-          </div>
-        </div>
-        <Button variant="outline" className="w-full" onClick={onGoogleSignIn}>
-          <GoogleIcon className="mr-2 h-4 w-4" />
-          Sign up with Google
-        </Button>
         <div className="mt-4 text-center text-sm">
           Already have an account?{' '}
           <Link href="/login" className="underline" prefetch={false}>
