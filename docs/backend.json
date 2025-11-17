@@ -1,0 +1,344 @@
+{
+  "entities": {
+    "User": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "User",
+      "type": "object",
+      "description": "Represents a user within the CityZen Reporter platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the user entity."
+        },
+        "email": {
+          "type": "string",
+          "description": "User's email address.",
+          "format": "email"
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User's display name or username."
+        },
+        "rewardPoints": {
+          "type": "number",
+          "description": "Number of reward points the user has earned."
+        },
+        "badge": {
+          "type": "string",
+          "description": "Badge earned by the user (e.g., Bronze Reporter, Silver Reporter)."
+        },
+        "profileImageUrl": {
+          "type": "string",
+          "description": "URL of the user's profile image.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "displayName"
+      ]
+    },
+    "IssueReport": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "IssueReport",
+      "type": "object",
+      "description": "Represents a reported civic issue.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the issue report."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N IssueReport)"
+        },
+        "category": {
+          "type": "string",
+          "description": "Category of the issue (e.g., pothole, garbage)."
+        },
+        "location": {
+          "type": "string",
+          "description": "Geographic location of the issue."
+        },
+        "description": {
+          "type": "string",
+          "description": "Textual description of the issue."
+        },
+        "imageUrl": {
+          "type": "string",
+          "description": "URL of the uploaded image of the issue.",
+          "format": "uri"
+        },
+        "status": {
+          "type": "string",
+          "description": "Current status of the issue (e.g., Pending, In-progress, Resolved)."
+        },
+        "priority": {
+          "type": "string",
+          "description": "Priority of the issue (e.g., High, Medium, Low)."
+        },
+        "departmentId": {
+          "type": "string",
+          "description": "Reference to Department assigned to the issue. (Relationship: Department 1:N IssueReport)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of when the issue was created.",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "Timestamp of when the issue was last updated.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "category",
+        "location",
+        "description",
+        "status",
+        "priority",
+        "departmentId"
+      ]
+    },
+    "Department": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Department",
+      "type": "object",
+      "description": "Represents a government department responsible for resolving issues.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the department."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the department (e.g., Water Department, Road Maintenance)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the department's responsibilities."
+        }
+      },
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "SLA": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "SLA",
+      "type": "object",
+      "description": "Represents Service Level Agreement for issue resolution.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the SLA."
+        },
+        "issueCategory": {
+          "type": "string",
+          "description": "Issue category this SLA applies to."
+        },
+        "resolutionTimeHours": {
+          "type": "number",
+          "description": "Time in hours allowed for resolution."
+        },
+        "escalationLadder": {
+          "type": "array",
+          "description": "Escalation levels for issue resolution.",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "id",
+        "issueCategory",
+        "resolutionTimeHours"
+      ]
+    },
+    "PublicService": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "PublicService",
+      "type": "object",
+      "description": "Represents a digital public service offered through the platform.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the public service."
+        },
+        "name": {
+          "type": "string",
+          "description": "Name of the public service (e.g., Scholarship Tracker)."
+        },
+        "description": {
+          "type": "string",
+          "description": "Description of the public service."
+        },
+        "url": {
+          "type": "string",
+          "description": "URL to access the public service.",
+          "format": "uri"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "description",
+        "url"
+      ]
+    },
+    "Upvote": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Upvote",
+      "type": "object",
+      "description": "Represents an upvote on an issue report.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the upvote."
+        },
+        "issueReportId": {
+          "type": "string",
+          "description": "Reference to IssueReport. (Relationship: IssueReport 1:N Upvote)"
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N Upvote)"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Timestamp of when the upvote was created.",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "issueReportId",
+        "userId"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "password",
+      "anonymous"
+    ]
+  },
+  "firestore": {
+    "structure": [
+      {
+        "path": "/users/{userId}",
+        "definition": {
+          "entityName": "User",
+          "schema": {
+            "$ref": "#/backend/entities/User"
+          },
+          "description": "Stores user profiles. Path-based ownership enables straightforward security rules.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/issueReports/{issueReportId}",
+        "definition": {
+          "entityName": "IssueReport",
+          "schema": {
+            "$ref": "#/backend/entities/IssueReport"
+          },
+          "description": "Stores issue reports submitted by users. Enables querying all issue reports for a specific user. Path-based ownership simplifies security rules.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "issueReportId",
+              "description": "The unique identifier for the issue report."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/users/{userId}/issueReports/{issueReportId}/upvotes/{upvoteId}",
+        "definition": {
+          "entityName": "Upvote",
+          "schema": {
+            "$ref": "#/backend/entities/Upvote"
+          },
+          "description": "Stores upvotes for an issue report. Enables querying upvotes for a specific issue report.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier for the user."
+            },
+            {
+              "name": "issueReportId",
+              "description": "The unique identifier for the issue report."
+            },
+            {
+              "name": "upvoteId",
+              "description": "The unique identifier for the upvote."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/departments/{departmentId}",
+        "definition": {
+          "entityName": "Department",
+          "schema": {
+            "$ref": "#/backend/entities/Department"
+          },
+          "description": "Stores information about government departments.",
+          "params": [
+            {
+              "name": "departmentId",
+              "description": "The unique identifier for the department."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/slas/{slaId}",
+        "definition": {
+          "entityName": "SLA",
+          "schema": {
+            "$ref": "#/backend/entities/SLA"
+          },
+          "description": "Stores Service Level Agreements for issue resolution.",
+          "params": [
+            {
+              "name": "slaId",
+              "description": "The unique identifier for the SLA."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/publicServices/{publicServiceId}",
+        "definition": {
+          "entityName": "PublicService",
+          "schema": {
+            "$ref": "#/backend/entities/PublicService"
+          },
+          "description": "Stores information about digital public services.",
+          "params": [
+            {
+              "name": "publicServiceId",
+              "description": "The unique identifier for the public service."
+            }
+          ]
+        }
+      }
+    ],
+    "reasoning": "The Firestore structure prioritizes authorization independence and efficient data retrieval. User data is stored under `/users/{userId}` allowing for easy management of user-specific data and direct ownership-based rules. Issue reports are stored under `/users/{userId}/issueReports/{issueReportId}` to establish a clear ownership relationship and enable secure listing of a user's reports.  Department and SLA data are stored in root-level collections (`/departments`, `/slas`) as they are global entities. Public Services are also stored at the root level under `/publicServices` as they are globally accessible. Upvotes are stored as a subcollection of issue reports `/users/{userId}/issueReports/{issueReportId}/upvotes/{upvoteId}` to easily query upvotes for a specific report. This design avoids `get()` calls in security rules, ensuring atomic operations. Segregation of data based on ownership (user-specific data under `/users/{userId}`) supports QAPs by enabling secure listing operations, while global collections allow for efficient retrieval of shared data."
+  }
+}
