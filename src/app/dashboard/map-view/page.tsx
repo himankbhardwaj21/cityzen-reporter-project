@@ -67,14 +67,7 @@ export default function MapViewPage() {
                 <AlertDescription>{error}</AlertDescription>
             </Alert>
         )}
-        {!location && (
-            <div className="mb-4">
-                <Button onClick={handleLocationClick}>
-                    <LocateFixed className="mr-2 h-4 w-4" />
-                    Allow Current Location
-                </Button>
-            </div>
-        )}
+        
         <div className="h-[60vh] w-full rounded-md overflow-hidden border">
           <Map
             defaultCenter={indiaCenter}
@@ -91,6 +84,16 @@ export default function MapViewPage() {
             )}
           </Map>
         </div>
+
+        {!location && (
+            <div className="mt-4">
+                <Button onClick={handleLocationClick}>
+                    <LocateFixed className="mr-2 h-4 w-4" />
+                    Allow Current Location
+                </Button>
+            </div>
+        )}
+
         <div className="mt-4 flex items-center gap-2 text-sm text-muted-foreground">
             <LocateFixed className="h-4 w-4" />
             {location 
