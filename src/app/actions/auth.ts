@@ -8,8 +8,10 @@ import {
   signOut as firebaseSignOut,
   updateProfile,
 } from 'firebase/auth';
-import { auth } from '@/lib/firebase';
+import { getSdks } from '@/firebase';
 import { z } from 'zod';
+import { initializeApp } from 'firebase/app';
+import { firebaseConfig } from '@/firebase/config';
 
 const signupSchema = z.object({
   fullName: z.string().min(2),
@@ -52,7 +54,13 @@ function getErrorMessage(error: unknown): string {
     return 'An unknown error occurred.';
 }
 
+function getAuthForServer() {
+    const app = initializeApp(firebaseConfig);
+    return getSdks(app).auth;
+}
+
 export async function handleSignUp(values: z.infer<typeof signupSchema>): Promise<AuthResult> {
+  const auth = getAuthForServer();
   try {
     const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
     await updateProfile(userCredential.user, {
@@ -65,6 +73,7 @@ export async function handleSignUp(values: z.infer<typeof signupSchema>): Promis
 }
 
 export async function handleSignIn(values: z.infer<typeof loginSchema>): Promise<AuthResult> {
+    const auth = getAuthForServer();
   try {
     await signInWithEmailAndPassword(auth, values.email, values.password);
     return { success: true };
@@ -74,6 +83,7 @@ export async function handleSignIn(values: z.infer<typeof loginSchema>): Promise
 }
 
 export async function handleGoogleSignIn(): Promise<AuthResult> {
+  const auth = getAuthForServer();
   const provider = new GoogleAuthProvider();
   try {
     await signInWithPopup(auth, provider);
@@ -84,6 +94,7 @@ export async function handleGoogleSignIn(): Promise<AuthResult> {
 }
 
 export async function handleSignOut(): Promise<AuthResult> {
+  const auth = getAuthForServer();
   try {
     await firebaseSignOut(auth);
     return { success: true };
