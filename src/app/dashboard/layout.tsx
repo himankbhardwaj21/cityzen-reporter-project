@@ -15,25 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-
-const states = [
-  { value: 'delhi', label: 'Delhi' },
-  { value: 'maharashtra', label: 'Maharashtra' },
-  { value: 'karnataka', label: 'Karnataka' },
-];
-
-const cities: { [key: string]: { value: string, label: string }[] } = {
-  delhi: [{ value: 'new-delhi', label: 'New Delhi' }],
-  maharashtra: [
-    { value: 'mumbai', label: 'Mumbai' },
-    { value: 'pune', label: 'Pune' },
-  ],
-  karnataka: [
-    { value: 'bengaluru', label: 'Bengaluru' },
-    { value: 'mysuru', label: 'Mysuru' },
-  ],
-};
-
+import { states, cities } from '@/lib/locations';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
@@ -77,34 +59,32 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
       <MainSidebar user={user} />
       <div className="md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-20 transition-all duration-200">
         <SidebarInset>
-            <header className="flex h-14 items-center gap-4 border-b bg-background px-4 sm:px-6 sticky top-0 z-30">
-                <SidebarTrigger className="md:hidden" />
-                <div className="flex-1">
-                    <h1 className="font-semibold text-lg">{pageTitle}</h1>
+            <header className="flex h-auto min-h-14 flex-wrap items-center justify-between gap-4 border-b bg-background px-4 py-2 sm:px-6 sm:flex-nowrap sticky top-0 z-30">
+                <div className='flex items-center gap-4'>
+                    <SidebarTrigger className="md:hidden" />
+                    <h1 className="font-semibold text-lg whitespace-nowrap">{pageTitle}</h1>
                 </div>
-                <div className="flex items-center gap-2">
-                    <div className="hidden sm:flex items-center gap-2">
-                      <Select onValueChange={setSelectedState}>
-                        <SelectTrigger className="w-[180px]">
-                          <SelectValue placeholder="Select State" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {states.map(state => (
-                            <SelectItem key={state.value} value={state.value}>{state.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                      <Select value={selectedCity ?? undefined} onValueChange={setSelectedCity} disabled={!selectedState}>
-                        <SelectTrigger className="w-[180px]">
-                          <SelectValue placeholder="Select City" />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {availableCities.map(city => (
-                            <SelectItem key={city.value} value={city.value}>{city.label}</SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
+                <div className="flex w-full sm:w-auto items-center gap-2 justify-end">
+                    <Select onValueChange={setSelectedState}>
+                      <SelectTrigger className="w-full sm:w-[180px]">
+                        <SelectValue placeholder="Select State" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {states.map(state => (
+                          <SelectItem key={state.value} value={state.value}>{state.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <Select value={selectedCity ?? undefined} onValueChange={setSelectedCity} disabled={!selectedState}>
+                      <SelectTrigger className="w-full sm:w-[180px]">
+                        <SelectValue placeholder="Select City" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {availableCities.map(city => (
+                          <SelectItem key={city.value} value={city.value}>{city.label}</SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
                     <Button asChild size="sm" className="gap-2 hidden sm:flex">
                         <Link href="/dashboard/report-issue">
                             <PlusCircle className="h-4 w-4" />
