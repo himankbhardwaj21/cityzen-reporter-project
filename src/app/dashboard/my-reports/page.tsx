@@ -25,51 +25,53 @@ const myIssues = [
 
 export default function MyReportsPage() {
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <FileText className="h-5 w-5" />
-          My Reported Issues
-        </CardTitle>
-        <CardDescription>
-          A history of all the issues you have reported.
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Title</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {myIssues.map((issue) => (
-              <TableRow key={issue.id}>
-                <TableCell className="font-medium">{issue.date}</TableCell>
-                <TableCell>{issue.title}</TableCell>
-                <TableCell>{issue.category}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant={
-                      issue.status === 'Resolved' ? 'default' :
-                      issue.status === 'In-progress' ? 'secondary' : 'outline'
-                    }
-                    className={
-                      issue.status === 'Resolved' ? 'bg-green-500/20 text-green-700 border-transparent' :
-                      issue.status === 'In-progress' ? 'bg-amber-500/20 text-amber-700 border-transparent' : ''
-                    }
-                  >
-                    {issue.status}
-                  </Badge>
-                </TableCell>
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5" />
+            My Reported Issues
+          </CardTitle>
+          <CardDescription>
+            A history of all the issues you have reported.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Title</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Status</TableHead>
               </TableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </CardContent>
-    </Card>
+            </TableHeader>
+            <TableBody>
+              {myIssues.map((issue) => (
+                <TableRow key={issue.id}>
+                  <TableCell className="font-medium">{issue.date}</TableCell>
+                  <TableCell>{issue.title}</TableCell>
+                  <TableCell>{issue.category}</TableCell>
+                  <TableCell>
+                    <Badge
+                      variant={
+                        issue.status === 'Resolved' ? 'default' :
+                        issue.status === 'In-progress' ? 'secondary' : 'outline'
+                      }
+                      className={
+                        issue.status === 'Resolved' ? 'bg-green-500/20 text-green-700 border-transparent' :
+                        issue.status === 'In-progress' ? 'bg-amber-500/20 text-amber-700 border-transparent' : ''
+                      }
+                    >
+                      {issue.status}
+                    </Badge>
+                  </TableCell>
+                </TableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
   );
 }
