@@ -90,6 +90,31 @@ export default function LandingPage() {
             </div>
           </div>
         </section>
+
+        <section className="w-full py-12 md:py-24 lg:py-32 bg-muted">
+          <div className="container px-4 md:px-6">
+            <div className="grid items-center gap-6 lg:grid-cols-2 lg:gap-12">
+              <div className="flex flex-col justify-center space-y-4">
+                <div className="space-y-2">
+                  <div className="inline-block rounded-lg bg-background px-3 py-1 text-sm">About Us</div>
+                  <h2 className="text-3xl font-bold tracking-tighter sm:text-5xl font-headline">Our Mission</h2>
+                  <p className="max-w-[600px] text-muted-foreground md:text-xl/relaxed lg:text-base/relaxed xl:text-xl/relaxed">
+                    CityZen Reporter was founded on the belief that engaged citizens are the key to a thriving city. We provide a direct line of communication between residents and their local government, making it simple to report issues and see them resolved. Our goal is to foster transparency, accountability, and collaboration to build better communities for everyone.
+                  </p>
+                </div>
+              </div>
+              <Image
+                src="https://picsum.photos/seed/community/600/400"
+                alt="Community"
+                width={600}
+                height={400}
+                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full"
+                data-ai-hint="community people"
+              />
+            </div>
+          </div>
+        </section>
+
       </main>
       <footer className="flex flex-col gap-2 sm:flex-row py-6 w-full shrink-0 items-center px-4 md:px-6 border-t">
         <p className="text-xs text-muted-foreground">&copy; 2024 CityZen Reporter. All rights reserved.</p>
