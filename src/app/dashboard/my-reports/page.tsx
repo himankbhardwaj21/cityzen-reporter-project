@@ -1,4 +1,4 @@
-
+'use client';
 import {
   Card,
   CardContent,
@@ -15,60 +15,77 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { FileText } from "lucide-react"
-
-const myIssues = [
-  { id: "IS-001", title: "Large pothole on Main St", category: "Pothole", status: "Resolved", date: "2024-05-20" },
-  { id: "IS-002", title: "Streetlight out at 5th and Oak", category: "Streetlight", status: "In-progress", date: "2024-05-22" },
-  { id: "IS-003", title: "Overflowing garbage can", category: "Garbage", status: "Pending", date: "2024-05-23" },
-];
+import { FileText, Loader2 } from "lucide-react"
+import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
+import { collection } from "firebase/firestore"
 
 export default function MyReportsPage() {
+  const { firestore, user } = useFirebase();
+
+  const reportsQuery = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return collection(firestore, 'users', user.uid, 'issueReports');
+  }, [firestore, user]);
+
+  const { data: reports, isLoading } = useCollection(reportsQuery);
+
   return (
-    <Card>
+    <Card className="w-full">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <FileText className="h-5 w-5" />
           My Reported Issues
         </CardTitle>
         <CardDescription>
-          A history of all the issues you have reported.
+          A complete history of all civic issues you have submitted.
         </CardDescription>
       </CardHeader>
       <CardContent>
-        <Table>
-          <TableHeader>
-            <TableRow>
-              <TableHead>Date</TableHead>
-              <TableHead>Title</TableHead>
-              <TableHead>Category</TableHead>
-              <TableHead>Status</TableHead>
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            {myIssues.map((issue) => (
-              <TableRow key={issue.id}>
-                <TableCell className="font-medium">{issue.date}</TableCell>
-                <TableCell>{issue.title}</TableCell>
-                <TableCell>{issue.category}</TableCell>
-                <TableCell>
-                  <Badge
-                    variant={
-                      issue.status === 'Resolved' ? 'default' :
-                      issue.status === 'In-progress' ? 'secondary' : 'outline'
-                    }
-                    className={
-                      issue.status === 'Resolved' ? 'bg-green-500/20 text-green-700 border-transparent' :
-                      issue.status === 'In-progress' ? 'bg-amber-500/20 text-amber-700 border-transparent' : ''
-                    }
-                  >
-                    {issue.status}
-                  </Badge>
-                </TableCell>
-              </TableRow>
-            ))}
-          </TableBody>
-        </Table>
+        {isLoading ? (
+            <div className="flex justify-center p-8">
+                <Loader2 className="h-8 w-8 animate-spin text-primary" />
+            </div>
+        ) : !reports || reports.length === 0 ? (
+            <div className="text-center p-8 text-muted-foreground">
+                You haven't reported any issues yet.
+            </div>
+        ) : (
+            <Table>
+            <TableHeader>
+                <TableRow>
+                <TableHead>Date</TableHead>
+                <TableHead>Category</TableHead>
+                <TableHead>Location</TableHead>
+                <TableHead>Status</TableHead>
+                </TableRow>
+            </TableHeader>
+            <TableBody>
+                {reports.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((report) => (
+                <TableRow key={report.id}>
+                    <TableCell className="font-medium">
+                        {new Date(report.createdAt).toLocaleDateString()}
+                    </TableCell>
+                    <TableCell>{report.category}</TableCell>
+                    <TableCell className="max-w-[200px] truncate">{report.location}</TableCell>
+                    <TableCell>
+                    <Badge
+                        variant={
+                        report.status === 'Resolved' ? 'default' :
+                        report.status === 'In-progress' ? 'secondary' : 'outline'
+                        }
+                        className={
+                        report.status === 'Resolved' ? 'bg-green-500/20 text-green-700 border-transparent' :
+                        report.status === 'In-progress' ? 'bg-amber-500/20 text-amber-700 border-transparent' : ''
+                        }
+                    >
+                        {report.status}
+                    </Badge>
+                    </TableCell>
+                </TableRow>
+                ))}
+            </TableBody>
+            </Table>
+        )}
       </CardContent>
     </Card>
   );

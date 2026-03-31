@@ -51,11 +51,15 @@ export default function LoginPage() {
       });
       router.push('/dashboard');
     } catch (error: any) {
-      console.error('Login error:', error);
+      // Avoid console.error to prevent development overlay on user-input errors
+      const errorMessage = error.code === 'auth/invalid-credential' 
+        ? 'Invalid email or password. Please try again.' 
+        : (error.message || 'An unknown error occurred.');
+        
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: error.message || 'An unknown error occurred. Please try again.',
+        description: errorMessage,
       });
       setIsLoading(false);
     }
@@ -115,12 +119,17 @@ export default function LoginPage() {
             </Button>
           </form>
         </Form>
-        <p className="text-center text-sm text-muted-foreground">
-          Don&apos;t have an account?{' '}
-          <Link href="/signup" className="font-medium text-primary hover:underline">
-            Sign up
-          </Link>
-        </p>
+        <div className="flex flex-col gap-4 text-center text-sm">
+            <p className="text-muted-foreground">
+              Don&apos;t have an account?{' '}
+              <Link href="/signup" className="font-medium text-primary hover:underline">
+                Sign up
+              </Link>
+            </p>
+            <Button variant="link" asChild>
+                <Link href="/">Back to Home</Link>
+            </Button>
+        </div>
       </div>
     </div>
   );

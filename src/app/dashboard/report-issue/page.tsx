@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -28,12 +27,16 @@ import { Camera, FileImage, Loader2, MapPin, Tag } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { suggestIssueTypeFromImage } from '@/ai/flows/suggest-issue-type-from-image';
 import { predictIssueSeverity } from '@/ai/flows/predict-issue-severity';
+import { suggestDepartmentForIssue } from '@/ai/flows/suggest-department-for-issue';
+import { useFirestore, useUser } from '@/firebase';
+import { doc, setDoc, updateDoc, increment, serverTimestamp } from 'firebase/firestore';
+import { useRouter } from 'next/navigation';
 
 const issueSchema = z.object({
   category: z.string().min(1, { message: 'Please select a category.' }),
   location: z.string().min(1, { message: 'Please enter a location.' }),
   description: z.string().min(10, { message: 'Please provide a detailed description.' }),
-  image: z.any().optional(),
+  image: z.string().optional(),
 });
 
 type IssueFormValues = z.infer<typeof issueSchema>;
@@ -53,6 +56,9 @@ const issueCategories = [
 
 export default function ReportIssuePage() {
   const { toast } = useToast();
+  const router = useRouter();
+  const { user } = useUser();
+  const firestore = useFirestore();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -63,6 +69,7 @@ export default function ReportIssuePage() {
       category: '',
       location: '',
       description: '',
+      image: '',
     },
   });
 
@@ -84,52 +91,77 @@ export default function ReportIssuePage() {
 
             if (suggestion.suggestedIssueType && issueCategories.includes(suggestion.suggestedIssueType)) {
                 form.setValue('category', suggestion.suggestedIssueType);
-                toast({
-                  title: "AI Suggestion",
-                  description: `We've categorized this as a '${suggestion.suggestedIssueType}' issue based on the image.`,
-                });
             }
             if(severity.severity) {
                 toast({
-                    title: "AI Severity Prediction",
-                    description: `This issue seems to be of '${severity.severity}' severity. ${severity.reason}`,
+                    title: "AI Analysis Complete",
+                    description: `Issue categorized as '${suggestion.suggestedIssueType}' with ${severity.severity} severity.`,
                   });
             }
         } catch (error) {
             console.error("AI analysis failed:", error);
-            toast({
-                variant: 'destructive',
-                title: 'AI Analysis Failed',
-                description: 'Could not analyze the image. Please select a category manually.',
-            });
         } finally {
             setIsAiLoading(false);
         }
-
       };
       reader.readAsDataURL(file);
     }
   };
 
-  const onSubmit = (data: IssueFormValues) => {
-    console.log(data);
-    toast({
-      title: 'Issue Reported',
-      description: 'Thank you for your submission. Your report is being processed.',
-    });
-    form.reset();
-    setImagePreview(null);
-    if(fileInputRef.current) {
-        fileInputRef.current.value = '';
+  const onSubmit = async (data: IssueFormValues) => {
+    if (!user || !firestore) return;
+
+    try {
+        const reportId = crypto.randomUUID();
+        
+        // Suggest department via AI
+        const { suggestedDepartment } = await suggestDepartmentForIssue({ issueDescription: data.description });
+        
+        const reportData = {
+            id: reportId,
+            userId: user.uid,
+            category: data.category,
+            location: data.location,
+            description: data.description,
+            imageUrl: data.image || '',
+            status: 'Pending',
+            priority: 'Medium', // Default or AI predicted
+            departmentId: suggestedDepartment || 'General Maintenance',
+            createdAt: new Date().toISOString(),
+            updatedAt: new Date().toISOString(),
+        };
+
+        // 1. Save the report to Firestore
+        const reportDocRef = doc(firestore, 'users', user.uid, 'issueReports', reportId);
+        await setDoc(reportDocRef, reportData);
+
+        // 2. Award 10 points to the user
+        const userDocRef = doc(firestore, 'users', user.uid);
+        await updateDoc(userDocRef, {
+            rewardPoints: increment(10)
+        });
+
+        toast({
+            title: 'Issue Reported!',
+            description: 'Your report has been saved. You earned 10 reward points!',
+        });
+
+        router.push('/dashboard/my-reports');
+    } catch (error: any) {
+        toast({
+            variant: 'destructive',
+            title: 'Submission Failed',
+            description: error.message || 'Could not save your report. Please try again.',
+        });
     }
   };
 
   return (
-    <Card>
+    <Card className="w-full">
       <CardHeader>
         <CardTitle>Report a New Issue</CardTitle>
         <CardDescription>
-          Fill out the form below to report a civic issue. Your contribution helps improve our city.
+          Provide details about the civic issue. You'll earn 10 points for every verified report.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -198,7 +230,7 @@ export default function ReportIssuePage() {
               </div>
               <div className="space-y-4">
                 <FormLabel className="flex items-center gap-2"><FileImage className="h-4 w-4" />Issue Image</FormLabel>
-                <div className="w-full aspect-video rounded-md border-2 border-dashed bg-muted flex items-center justify-center relative">
+                <div className="w-full aspect-video rounded-md border-2 border-dashed bg-muted flex items-center justify-center relative overflow-hidden">
                   {isAiLoading && (
                     <div className="absolute inset-0 bg-background/80 flex items-center justify-center z-10">
                         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -206,11 +238,11 @@ export default function ReportIssuePage() {
                     </div>
                   )}
                   {imagePreview ? (
-                    <img src={imagePreview} alt="Issue preview" className="object-cover h-full w-full rounded-md" />
+                    <img src={imagePreview} alt="Issue preview" className="object-cover h-full w-full" />
                   ) : (
-                    <div className="text-center text-muted-foreground">
+                    <div className="text-center text-muted-foreground p-4">
                         <Camera className="mx-auto h-12 w-12" />
-                        <p className="mt-2">Click button to upload an image</p>
+                        <p className="mt-2 text-sm">Upload an image to get AI categorization</p>
                     </div>
                   )}
                 </div>
@@ -232,15 +264,18 @@ export default function ReportIssuePage() {
                   )}
                 />
                 <Button type="button" variant="outline" className="w-full" onClick={() => fileInputRef.current?.click()}>
-                  Upload Image
+                  {imagePreview ? 'Change Image' : 'Upload Image'}
                 </Button>
               </div>
             </div>
 
-            <Button type="submit" disabled={form.formState.isSubmitting}>
-                {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                Submit Report
-            </Button>
+            <div className="flex justify-end gap-4">
+                <Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button>
+                <Button type="submit" disabled={form.formState.isSubmitting}>
+                    {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                    Submit Report & Earn Points
+                </Button>
+            </div>
           </form>
         </Form>
       </CardContent>
