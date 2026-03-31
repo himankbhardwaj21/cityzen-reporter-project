@@ -45,7 +45,11 @@ CityZen Reporter proves that combining AI with modern serverless architectures c
 *   **Advanced Analytics**: Implementing predictive modeling to identify areas prone to recurring infrastructure failures.
 
 ## 8. References
-*   *Next.js Documentation*. (2024). Vercel. https://nextjs.org/docs
-*   *Firebase Documentation*. (2024). Google Cloud. https://firebase.google.com/docs
-*   *Genkit Documentation*. (2024). Google AI. https://firebase.google.com/docs/genkit
-*   *Shadcn UI*. (2024). Reusable components built with Radix UI and Tailwind CSS. https://ui.shadcn.com/
+*   Brynskov, M., et al. (2014). *Connected Smart Cities: Interoperability, Open Data, and Service Innovation in a Digital World*. Aarhus University Press.
+*   Goldsmith, S., & Crawford, S. (2014). *The Responsive City: Engaging Communities Through Data-Smart Governance*. Jossey-Bass.
+*   Google Cloud. (2024). *Firebase Documentation: Real-time Database and Authentication Best Practices*. Retrieved from https://firebase.google.com/docs
+*   Google AI. (2024). *Genkit Framework: Accelerating AI Application Development*. Retrieved from https://firebase.google.com/docs/genkit
+*   Next.js Team. (2024). *Next.js 15: The React Framework for the Web*. Vercel. Retrieved from https://nextjs.org/docs
+*   Open Government Partnership. (2023). *Digital Governance and Civic Participation in the 21st Century*.
+*   Shadcn. (2024). *Shadcn UI: Accessible and Customizable Component Library*. Retrieved from https://ui.shadcn.com/
+*   United Nations. (2022). *E-Government Survey: The Future of Digital Government*. UN Department of Economic and Social Affairs.
