@@ -16,8 +16,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Shield, Loader2, Filter, MapPin, Eye } from "lucide-react"
-import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
+import { Shield, Loader2, Filter, MapPin, Eye, Lock } from "lucide-react"
+import { useCollection, useFirebase, useMemoFirebase, useDoc } from "@/firebase"
 import { collectionGroup, query, where, orderBy, doc, updateDoc } from "firebase/firestore"
 import { useSearchParams } from "next/navigation"
 import {
@@ -39,15 +39,23 @@ import {
 import { useToast } from "@/hooks/use-toast"
 
 export default function AdminDashboardPage() {
-  const { firestore } = useFirebase();
+  const { firestore, user } = useFirebase();
   const searchParams = useSearchParams();
   const { toast } = useToast();
 
   const selectedState = searchParams.get('state');
   const selectedCity = searchParams.get('city');
 
+  // Fetch user profile to verify role before running admin queries
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+  const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
+
   const issuesQuery = useMemoFirebase(() => {
-    if (!firestore) return null;
+    // PROTECT: Only provide the query if the user is confirmed as an admin
+    if (!firestore || !userData || userData.role !== 'admin') return null;
     
     // We use collectionGroup to find all 'issueReports' subcollections across all users
     let q = query(collectionGroup(firestore, 'issueReports'), orderBy('createdAt', 'desc'));
@@ -60,9 +68,9 @@ export default function AdminDashboardPage() {
     }
     
     return q;
-  }, [firestore, selectedState, selectedCity]);
+  }, [firestore, selectedState, selectedCity, userData]);
 
-  const { data: issues, isLoading } = useCollection(issuesQuery);
+  const { data: issues, isLoading: isIssuesLoading } = useCollection(issuesQuery);
 
   const handleStatusChange = async (userId: string, reportId: string, newStatus: string) => {
     if (!firestore) return;
@@ -85,6 +93,38 @@ export default function AdminDashboardPage() {
         });
     }
   };
+
+  // Show loading while checking authorization
+  if (isUserLoading) {
+    return (
+        <div className="flex h-[60vh] items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+    );
+  }
+
+  // Explicitly handle unauthorized access
+  if (userData?.role !== 'admin') {
+    return (
+        <Card className="border-destructive/50">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-destructive">
+                    <Lock className="h-5 w-5" />
+                    Access Denied
+                </CardTitle>
+                <CardDescription>
+                    You do not have administrative privileges to view this page.
+                </CardDescription>
+            </CardHeader>
+            <CardContent>
+                <p className="text-sm text-muted-foreground">
+                    This area is reserved for government officials and platform administrators. 
+                    Please return to your citizen dashboard.
+                </p>
+            </CardContent>
+        </Card>
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -109,7 +149,7 @@ export default function AdminDashboardPage() {
           </div>
         </CardHeader>
         <CardContent>
-          {isLoading ? (
+          {isIssuesLoading ? (
             <div className="flex justify-center p-12">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
