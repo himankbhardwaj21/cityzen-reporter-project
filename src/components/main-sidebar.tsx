@@ -31,13 +31,15 @@ import {
   LifeBuoy,
   User,
   Loader2,
+  LogOut,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
-import { User as FirebaseUser } from 'firebase/auth';
-import { usePathname } from 'next/navigation';
+import { User as FirebaseUser, signOut } from 'firebase/auth';
+import { usePathname, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { useDoc, useMemoFirebase, useFirestore } from '@/firebase';
+import { useDoc, useMemoFirebase, useFirestore, useAuth } from '@/firebase';
 import { doc } from 'firebase/firestore';
+import { useToast } from '@/hooks/use-toast';
 
 interface MainSidebarProps {
   user: FirebaseUser | null;
@@ -76,6 +78,9 @@ export const footerMenu = [
 export function MainSidebar({ user }: MainSidebarProps) {
   const pathname = usePathname();
   const firestore = useFirestore();
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
 
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
@@ -85,6 +90,24 @@ export function MainSidebar({ user }: MainSidebarProps) {
   const { data: userData, isLoading } = useDoc(userDocRef);
 
   const isAdmin = userData?.role === 'admin';
+
+  const handleSignOut = async () => {
+    try {
+      await signOut(auth);
+      router.push('/');
+      toast({
+        title: 'Signed Out',
+        description: 'You have been successfully signed out.',
+      });
+    } catch (error) {
+      console.error('Sign out error:', error);
+      toast({
+        variant: 'destructive',
+        title: 'Error Signing Out',
+        description: 'There was a problem signing you out. Please try again.',
+      });
+    }
+  };
 
   return (
     <Sidebar>
@@ -101,7 +124,6 @@ export function MainSidebar({ user }: MainSidebarProps) {
           </div>
         ) : (
           <>
-            {/* Show Citizen menu if not admin, or show it anyway but keep admin separate */}
             {!isAdmin && (
               <SidebarGroup>
                 <SidebarMenu>
@@ -181,6 +203,12 @@ export function MainSidebar({ user }: MainSidebarProps) {
                 </Link>
               </SidebarMenuItem>
             ))}
+            <SidebarMenuItem>
+              <SidebarMenuButton onClick={handleSignOut} tooltip="Log out">
+                <LogOut />
+                <span>Log out</span>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
           </SidebarMenu>
       </SidebarFooter>
     </Sidebar>
