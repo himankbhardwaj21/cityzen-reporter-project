@@ -3,19 +3,27 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper to check if the user is an admin
+    // Helper to check if the user is an admin. 
+    // Uses exists() to prevent rule abortion if the document is missing.
     function isAdmin() {
-      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+      return request.auth != null && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     match /users/{userId} {
+      // Users can manage their own profile
       allow get, update, delete: if request.auth != null && request.auth.uid == userId;
+      // Anyone authenticated can list users (for leaderboard), or see if a user exists
       allow list: if request.auth != null;
+      // Admins can see any profile
+      allow get: if isAdmin();
+      // Profile creation
       allow create: if request.auth != null;
 
       match /issueReports/{issueReportId} {
-        allow list, create: if request.auth != null && request.auth.uid == userId;
-        allow get, update, delete: if request.auth != null && request.auth.uid == userId;
+        // Citizens can only manage their own reports
+        allow list, create, get, update, delete: if request.auth != null && request.auth.uid == userId;
 
         match /upvotes/{upvoteId} {
           allow list, create: if request.auth != null;
@@ -25,6 +33,7 @@ service cloud.firestore {
     }
 
     // Allow Admins to query all issue reports across all users using Collection Group queries
+    // This rule is evaluated at the root for collectionGroup('issueReports')
     match /{path=**}/issueReports/{issueReportId} {
       allow list, get, update: if isAdmin();
     }

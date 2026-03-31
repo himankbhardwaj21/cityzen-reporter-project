@@ -51,10 +51,12 @@ export default function AdminDashboardPage() {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
+  
   const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
 
   const issuesQuery = useMemoFirebase(() => {
     // PROTECT: Only provide the query if the user is confirmed as an admin
+    // We explicitly wait for userData to be available and role to be 'admin'
     if (!firestore || !userData || userData.role !== 'admin') return null;
     
     // We use collectionGroup to find all 'issueReports' subcollections across all users
@@ -104,7 +106,7 @@ export default function AdminDashboardPage() {
   }
 
   // Explicitly handle unauthorized access
-  if (userData?.role !== 'admin') {
+  if (!userData || userData.role !== 'admin') {
     return (
         <Card className="border-destructive/50">
             <CardHeader>

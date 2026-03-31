@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -33,7 +34,8 @@ export interface InternalQuery extends Query<DocumentData> {
     path: {
       canonicalString(): string;
       toString(): string;
-    }
+    },
+    collectionGroup?: string;
   }
 }
 
@@ -86,10 +88,14 @@ export function useCollection<T = any>(
       },
       (error: FirestoreError) => {
         // This logic extracts the path from either a ref or a query
+        // Improved path detection for collectionGroup queries
+        const internalQuery = memoizedTargetRefOrQuery as unknown as InternalQuery;
         const path: string =
           memoizedTargetRefOrQuery.type === 'collection'
             ? (memoizedTargetRefOrQuery as CollectionReference).path
-            : (memoizedTargetRefOrQuery as unknown as InternalQuery)._query.path.canonicalString()
+            : internalQuery._query.collectionGroup 
+                ? `collectionGroup:${internalQuery._query.collectionGroup}`
+                : internalQuery._query.path.canonicalString();
 
         const contextualError = new FirestorePermissionError({
           operation: 'list',
