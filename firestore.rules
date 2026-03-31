@@ -33,6 +33,7 @@ service cloud.firestore {
 
     // Allow Admins to query all issue reports across all users using Collection Group queries
     // This rule is evaluated at the root for collectionGroup('issueReports')
+    // We added a comment to trigger a security rules deployment refresh.
     match /{path=**}/issueReports/{issueReportId} {
       allow list, get, update: if isAdmin();
     }

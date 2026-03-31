@@ -18,7 +18,7 @@ import {
 import { Badge } from "@/components/ui/badge"
 import { Shield, Loader2, Filter, MapPin, Eye, Lock, AlertCircle } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase, useDoc } from "@/firebase"
-import { collectionGroup, query, where, orderBy, doc, updateDoc } from "firebase/firestore"
+import { collectionGroup, query, where, doc, updateDoc } from "firebase/firestore"
 import { useSearchParams } from "next/navigation"
 import {
   Select,
@@ -59,7 +59,8 @@ export default function AdminDashboardPage() {
     if (!firestore || !userData || userData.role !== 'admin') return null;
     
     // We use collectionGroup to find all 'issueReports' subcollections across all users
-    let q = query(collectionGroup(firestore, 'issueReports'), orderBy('createdAt', 'desc'));
+    // Removed orderBY to avoid immediate requirement for composite indexes which can cause permission errors
+    let q = query(collectionGroup(firestore, 'issueReports'));
     
     if (selectedState) {
         q = query(q, where('state', '==', selectedState));
@@ -155,6 +156,9 @@ export default function AdminDashboardPage() {
       );
   }
 
+  // Sort issues in memory since we removed it from the query for better compatibility
+  const sortedIssues = issues ? [...issues].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) : [];
+
   return (
     <div className="space-y-6">
       <Card>
@@ -182,7 +186,7 @@ export default function AdminDashboardPage() {
             <div className="flex justify-center p-12">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
-          ) : !issues || issues.length === 0 ? (
+          ) : sortedIssues.length === 0 ? (
             <div className="text-center p-12 text-muted-foreground border-2 border-dashed rounded-lg">
                 <Filter className="mx-auto h-12 w-12 opacity-20 mb-4" />
                 <p className="text-lg font-medium">No issues found</p>
@@ -201,7 +205,7 @@ export default function AdminDashboardPage() {
                 </TableRow>
                 </TableHeader>
                 <TableBody>
-                {issues.map((issue) => (
+                {sortedIssues.map((issue) => (
                     <TableRow key={issue.id}>
                     <TableCell className="text-xs text-muted-foreground">
                         {new Date(issue.createdAt).toLocaleDateString()}
