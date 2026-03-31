@@ -28,8 +28,8 @@ import { useToast } from '@/hooks/use-toast';
 import { suggestIssueTypeFromImage } from '@/ai/flows/suggest-issue-type-from-image';
 import { predictIssueSeverity } from '@/ai/flows/predict-issue-severity';
 import { suggestDepartmentForIssue } from '@/ai/flows/suggest-department-for-issue';
-import { useFirestore, useUser } from '@/firebase';
-import { doc, setDoc, updateDoc, increment, serverTimestamp } from 'firebase/firestore';
+import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { doc, setDoc, increment } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 
 const issueSchema = z.object({
@@ -114,7 +114,7 @@ export default function ReportIssuePage() {
     try {
         const reportId = crypto.randomUUID();
         
-        // Suggest department via AI
+        // AI call is handled within the submission flow
         const { suggestedDepartment } = await suggestDepartmentForIssue({ issueDescription: data.description });
         
         const reportData = {
@@ -125,25 +125,36 @@ export default function ReportIssuePage() {
             description: data.description,
             imageUrl: data.image || '',
             status: 'Pending',
-            priority: 'Medium', // Default or AI predicted
+            priority: 'Medium',
             departmentId: suggestedDepartment || 'General Maintenance',
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         };
 
-        // 1. Save the report to Firestore
         const reportDocRef = doc(firestore, 'users', user.uid, 'issueReports', reportId);
-        await setDoc(reportDocRef, reportData);
-
-        // 2. Award 10 points to the user
         const userDocRef = doc(firestore, 'users', user.uid);
-        await updateDoc(userDocRef, {
-            rewardPoints: increment(10)
+
+        // 1. Save Report (Non-blocking)
+        setDoc(reportDocRef, reportData).catch(async (err) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: reportDocRef.path,
+                operation: 'create',
+                requestResourceData: reportData
+            }));
+        });
+
+        // 2. Award Points (Non-blocking, using merge to avoid "no document" error)
+        setDoc(userDocRef, { rewardPoints: increment(10) }, { merge: true }).catch(async (err) => {
+             errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: userDocRef.path,
+                operation: 'update',
+                requestResourceData: { rewardPoints: 10 }
+            }));
         });
 
         toast({
             title: 'Issue Reported!',
-            description: 'Your report has been saved. You earned 10 reward points!',
+            description: 'Your report has been submitted. You earned 10 reward points!',
         });
 
         router.push('/dashboard/my-reports');
@@ -151,7 +162,7 @@ export default function ReportIssuePage() {
         toast({
             variant: 'destructive',
             title: 'Submission Failed',
-            description: error.message || 'Could not save your report. Please try again.',
+            description: error.message || 'Could not process your report.',
         });
     }
   };
