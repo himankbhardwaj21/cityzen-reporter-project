@@ -66,9 +66,17 @@
           "type": "string",
           "description": "Category of the issue (e.g., pothole, garbage)."
         },
+        "state": {
+          "type": "string",
+          "description": "The state where the issue is reported."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city where the issue is reported."
+        },
         "location": {
           "type": "string",
-          "description": "Geographic location of the issue."
+          "description": "Specific geographic location/address of the issue."
         },
         "description": {
           "type": "string",
@@ -106,11 +114,12 @@
         "id",
         "userId",
         "category",
+        "state",
+        "city",
         "location",
         "description",
         "status",
-        "priority",
-        "departmentId"
+        "priority"
       ]
     },
     "Department": {

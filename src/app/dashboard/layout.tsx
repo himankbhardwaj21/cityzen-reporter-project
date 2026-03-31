@@ -1,6 +1,7 @@
+
 'use client';
 import { type ReactNode, useEffect, useState } from 'react';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { SidebarProvider, SidebarInset, SidebarTrigger } from '@/components/ui/sidebar';
 import { MainSidebar, citizenMenu, adminMenu, servicesMenu, footerMenu } from '@/components/main-sidebar';
 import { UserNav } from '@/components/user-nav';
@@ -21,8 +22,11 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
   const router = useRouter();
   const pathname = usePathname();
-  const [selectedState, setSelectedState] = useState<string | null>(null);
-  const [selectedCity, setSelectedCity] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+
+  const selectedState = searchParams.get('state');
+  const selectedCity = searchParams.get('city');
+
   const [availableCities, setAvailableCities] = useState<{ value: string; label: string; }[]>([]);
 
   useEffect(() => {
@@ -34,13 +38,21 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (selectedState) {
       setAvailableCities(cities[selectedState] || []);
-      setSelectedCity(null);
     } else {
       setAvailableCities([]);
-      setSelectedCity(null);
     }
   }, [selectedState]);
 
+  const updateQueryParams = (key: string, value: string | null) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (value) {
+      params.set(key, value);
+      if (key === 'state') params.delete('city'); // Clear city if state changes
+    } else {
+      params.delete(key);
+    }
+    router.push(`${pathname}?${params.toString()}`);
+  };
 
   const allMenuItems = [...citizenMenu, ...adminMenu, ...servicesMenu, ...footerMenu];
   const currentPage = allMenuItems.find((item) => item.href === pathname);
@@ -65,7 +77,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     <h1 className="font-semibold text-lg whitespace-nowrap">{pageTitle}</h1>
                 </div>
                 <div className="flex w-full sm:w-auto items-center gap-2 justify-end">
-                    <Select onValueChange={setSelectedState}>
+                    <Select value={selectedState || undefined} onValueChange={(v) => updateQueryParams('state', v)}>
                       <SelectTrigger className="w-full sm:w-[180px]">
                         <SelectValue placeholder="Select State" />
                       </SelectTrigger>
@@ -75,7 +87,7 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                         ))}
                       </SelectContent>
                     </Select>
-                    <Select value={selectedCity ?? undefined} onValueChange={setSelectedCity} disabled={!selectedState}>
+                    <Select value={selectedCity || undefined} onValueChange={(v) => updateQueryParams('city', v)} disabled={!selectedState}>
                       <SelectTrigger className="w-full sm:w-[180px]">
                         <SelectValue placeholder="Select City" />
                       </SelectTrigger>

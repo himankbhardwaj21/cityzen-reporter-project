@@ -1,65 +1,22 @@
-/**
- * @fileoverview Firestore Security Rules for CityZen Reporter.
- *
- * Core Philosophy:
- * This ruleset enforces a strict user-ownership model for user profiles and their associated data (issue reports, upvotes).
- * Global collections (departments, SLAs, public services) are read-only for all users.
- *
- * Data Structure:
- * - /users/{userId}: User profiles, owned by the user with matching userId.
- * - /users/{userId}/issueReports/{issueReportId}: Issue reports submitted by a specific user.
- * - /users/{userId}/issueReports/{issueReportId}/upvotes/{upvoteId}: Upvotes for a specific issue report.
- * - /departments/{departmentId}: Government department information (read-only).
- * - /slas/{slaId}: Service Level Agreements for issue resolution (read-only).
- * - /publicServices/{publicServiceId}: Digital public service information (read-only).
- *
- * Key Security Decisions:
- * - Users can only read and write their own profile data.
- * - Users can only read and write issue reports and upvotes that they own.
- * - Listing of issue reports and upvotes is restricted to the owner of the parent document.
- * - Global collections (departments, SLAs, public services) are publicly readable but not writable.
- *
- * Denormalization for Authorization:
- * - Issue reports and upvotes have a `userId` field to enable owner-based security rules without needing to query the `/users/{userId}` document.
- *
- * Structural Segregation:
- * - User-specific data (issue reports, upvotes) is stored under the /users/{userId} path to simplify security rules and enable secure listing operations.
- */
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    /**
-     * @description Controls access to user data, issue reports, and upvotes.
-     * @path /users/{userId}
-     * @allow (get, update) - A user can read or update their own profile.
-     * @allow (create) - A user can create their own profile.
-     * @allow (delete) - A user can delete their own account.
-     * @principle A user is the owner of their data.
-     */
+    // Helper to check if the user is an admin
+    function isAdmin() {
+      return request.auth != null && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
     match /users/{userId} {
       allow get, update, delete: if request.auth != null && request.auth.uid == userId;
       allow list: if request.auth != null;
       allow create: if request.auth != null;
 
-      /**
-       * @description Controls access to issue reports.
-       * @path /users/{userId}/issueReports/{issueReportId}
-       * @allow (list, create) - An authenticated user can list their own reports and create new ones.
-       * @allow (get, update, delete) - The owner of an issue report can read, update, or delete it.
-       * @principle Users own their reported issues.
-       */
       match /issueReports/{issueReportId} {
         allow list, create: if request.auth != null && request.auth.uid == userId;
         allow get, update, delete: if request.auth != null && request.auth.uid == userId;
 
-        /**
-         * @description Controls access to upvotes on an issue report.
-         * @path /users/{userId}/issueReports/{issueReportId}/upvotes/{upvoteId}
-         * @allow (list, create) - Any authenticated user can upvote an issue.
-         * @allow (delete) - A user can remove their own upvote.
-         * @principle Upvotes are public but can only be created/deleted by authenticated users.
-         */
         match /upvotes/{upvoteId} {
           allow list, create: if request.auth != null;
           allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
@@ -67,40 +24,24 @@ service cloud.firestore {
       }
     }
 
-    /**
-     * @description Controls access to department data. Departments are globally readable.
-     * @path /departments/{departmentId}
-     * @allow (get, list) - Anyone can read department data.
-     * @deny (create, update, delete) - No one can create, update, or delete department data.
-     * @principle Allows public read access to department data.
-     */
+    // Allow Admins to query all issue reports across all users using Collection Group queries
+    match /{path=**}/issueReports/{issueReportId} {
+      allow list, get, update: if isAdmin();
+    }
+
     match /departments/{departmentId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Controls access to SLA data. SLAs are globally readable.
-     * @path /slas/{slaId}
-     * @allow (get, list) - Anyone can read SLA data.
-     * @deny (create, update, delete) - No one can create, update, or delete SLA data.
-     * @principle Allows public read access to SLA data.
-     */
     match /slas/{slaId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if isAdmin();
     }
 
-    /**
-     * @description Controls access to public service data. Public services are globally readable.
-     * @path /publicServices/{publicServiceId}
-     * @allow (get, list) - Anyone can read public service data.
-     * @deny (create, update, delete) - No one can create, update, or delete public service data.
-     * @principle Allows public read access to public service data.
-     */
     match /publicServices/{publicServiceId} {
       allow get, list: if true;
-      allow create, update, delete: if false;
+      allow create, update, delete: if isAdmin();
     }
   }
 }

@@ -1,5 +1,6 @@
+
 'use client';
-import { useState, useRef } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -23,18 +24,21 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Camera, FileImage, Loader2, MapPin, Tag } from 'lucide-react';
+import { Camera, FileImage, Loader2, MapPin, Tag, Globe } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { suggestIssueTypeFromImage } from '@/ai/flows/suggest-issue-type-from-image';
 import { predictIssueSeverity } from '@/ai/flows/predict-issue-severity';
 import { suggestDepartmentForIssue } from '@/ai/flows/suggest-department-for-issue';
 import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { doc, setDoc, increment } from 'firebase/firestore';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { states, cities } from '@/lib/locations';
 
 const issueSchema = z.object({
   category: z.string().min(1, { message: 'Please select a category.' }),
-  location: z.string().min(1, { message: 'Please enter a location.' }),
+  state: z.string().min(1, { message: 'Please select a state.' }),
+  city: z.string().min(1, { message: 'Please select a city.' }),
+  location: z.string().min(1, { message: 'Please enter a detailed location.' }),
   description: z.string().min(10, { message: 'Please provide a detailed description.' }),
   image: z.string().optional(),
 });
@@ -57,6 +61,7 @@ const issueCategories = [
 export default function ReportIssuePage() {
   const { toast } = useToast();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const { user } = useUser();
   const firestore = useFirestore();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
@@ -67,11 +72,16 @@ export default function ReportIssuePage() {
     resolver: zodResolver(issueSchema),
     defaultValues: {
       category: '',
+      state: searchParams.get('state') || '',
+      city: searchParams.get('city') || '',
       location: '',
       description: '',
       image: '',
     },
   });
+
+  const selectedState = form.watch('state');
+  const availableCities = selectedState ? cities[selectedState] || [] : [];
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -113,14 +123,14 @@ export default function ReportIssuePage() {
 
     try {
         const reportId = crypto.randomUUID();
-        
-        // AI call is handled within the submission flow
         const { suggestedDepartment } = await suggestDepartmentForIssue({ issueDescription: data.description });
         
         const reportData = {
             id: reportId,
             userId: user.uid,
             category: data.category,
+            state: data.state,
+            city: data.city,
             location: data.location,
             description: data.description,
             imageUrl: data.image || '',
@@ -134,7 +144,6 @@ export default function ReportIssuePage() {
         const reportDocRef = doc(firestore, 'users', user.uid, 'issueReports', reportId);
         const userDocRef = doc(firestore, 'users', user.uid);
 
-        // 1. Save Report (Non-blocking)
         setDoc(reportDocRef, reportData).catch(async (err) => {
             errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: reportDocRef.path,
@@ -143,7 +152,6 @@ export default function ReportIssuePage() {
             }));
         });
 
-        // 2. Award Points (Non-blocking, using merge to avoid "no document" error)
         setDoc(userDocRef, { rewardPoints: increment(10) }, { merge: true }).catch(async (err) => {
              errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: userDocRef.path,
@@ -179,7 +187,7 @@ export default function ReportIssuePage() {
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              <div className="space-y-8">
+              <div className="space-y-6">
                 <FormField
                   control={form.control}
                   name="category"
@@ -204,18 +212,67 @@ export default function ReportIssuePage() {
                     </FormItem>
                   )}
                 />
+
+                <div className="grid grid-cols-2 gap-4">
+                    <FormField
+                    control={form.control}
+                    name="state"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel className="flex items-center gap-2"><Globe className="h-4 w-4" />State</FormLabel>
+                        <Select onValueChange={(v) => { field.onChange(v); form.setValue('city', ''); }} value={field.value}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select State" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {states.map((s) => (
+                                <SelectItem key={s.value} value={s.value}>
+                                {s.label}
+                                </SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                    <FormField
+                    control={form.control}
+                    name="city"
+                    render={({ field }) => (
+                        <FormItem>
+                        <FormLabel>City</FormLabel>
+                        <Select onValueChange={field.onChange} value={field.value} disabled={!selectedState}>
+                            <FormControl>
+                            <SelectTrigger>
+                                <SelectValue placeholder="Select City" />
+                            </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                            {availableCities.map((c) => (
+                                <SelectItem key={c.value} value={c.value}>
+                                {c.label}
+                                </SelectItem>
+                            ))}
+                            </SelectContent>
+                        </Select>
+                        <FormMessage />
+                        </FormItem>
+                    )}
+                    />
+                </div>
+
                 <FormField
                   control={form.control}
                   name="location"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="flex items-center gap-2"><MapPin className="h-4 w-4" />Location</FormLabel>
+                      <FormLabel className="flex items-center gap-2"><MapPin className="h-4 w-4" />Specific Address</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Corner of Main St & 1st Ave" {...field} />
+                        <Input placeholder="e.g., Near the main gate of Central Park" {...field} />
                       </FormControl>
-                      <FormDescription>
-                        Be as specific as possible.
-                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
@@ -230,7 +287,7 @@ export default function ReportIssuePage() {
                         <Textarea
                           placeholder="Describe the issue in detail."
                           className="resize-none"
-                          rows={5}
+                          rows={4}
                           {...field}
                         />
                       </FormControl>
