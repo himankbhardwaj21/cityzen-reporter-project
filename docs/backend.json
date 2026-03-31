@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -24,6 +25,12 @@
           "description": "Number of reward points the user has earned.",
           "default": 0
         },
+        "role": {
+          "type": "string",
+          "description": "The role of the user (citizen or admin).",
+          "enum": ["citizen", "admin"],
+          "default": "citizen"
+        },
         "badge": {
           "type": "string",
           "description": "Badge earned by the user (e.g., Bronze Reporter, Silver Reporter)."
@@ -37,7 +44,8 @@
       "required": [
         "id",
         "email",
-        "displayName"
+        "displayName",
+        "role"
       ]
     },
     "IssueReport": {

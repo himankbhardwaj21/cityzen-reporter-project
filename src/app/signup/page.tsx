@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,6 +14,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons';
 import Link from 'next/link';
@@ -27,6 +35,7 @@ const formSchema = z.object({
   displayName: z.string().min(1, { message: 'Please enter your name.' }),
   email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
+  role: z.enum(['citizen', 'admin'], { required_error: 'Please select a role.' }),
 });
 
 export default function SignupPage() {
@@ -42,43 +51,41 @@ export default function SignupPage() {
       displayName: '',
       email: '',
       password: '',
+      role: 'citizen',
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      // Create user with email and password
       const userCredential = await createUserWithEmailAndPassword(auth, values.email, values.password);
       const user = userCredential.user;
 
-      // Update user profile with display name
       await updateProfile(user, {
         displayName: values.displayName,
       });
 
-      // Create a user document in Firestore
       const userDocRef = doc(firestore, 'users', user.uid);
       await setDoc(userDocRef, {
         id: user.uid,
         displayName: values.displayName,
         email: values.email,
-        rewardPoints: 0, // Initialize reward points
+        rewardPoints: 0,
+        role: values.role,
         createdAt: new Date().toISOString(),
       });
 
       toast({
         title: 'Account Created',
-        description: "Welcome! We're redirecting you to your dashboard.",
+        description: `Welcome! You've joined as a ${values.role}.`,
       });
 
       router.push('/dashboard');
     } catch (error: any) {
-      console.error('Signup error:', error);
       toast({
         variant: 'destructive',
         title: 'Signup Failed',
-        description: error.message || 'An unknown error occurred. Please try again.',
+        description: error.message || 'An unknown error occurred.',
       });
       setIsLoading(false);
     }
@@ -141,6 +148,27 @@ export default function SignupPage() {
                       type="password"
                     />
                   </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <FormField
+              control={form.control}
+              name="role"
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Sign up as</FormLabel>
+                  <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <FormControl>
+                      <SelectTrigger>
+                        <SelectValue placeholder="Select a role" />
+                      </SelectTrigger>
+                    </FormControl>
+                    <SelectContent>
+                      <SelectItem value="citizen">Citizen</SelectItem>
+                      <SelectItem value="admin">Administrator</SelectItem>
+                    </SelectContent>
+                  </Select>
                   <FormMessage />
                 </FormItem>
               )}

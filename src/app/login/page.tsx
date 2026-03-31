@@ -1,3 +1,4 @@
+
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -13,11 +14,13 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/hooks/use-toast';
 import { Logo } from '@/components/icons';
 import Link from 'next/link';
-import { useAuth } from '@/firebase';
+import { useAuth, useFirestore } from '@/firebase';
 import { signInWithEmailAndPassword } from 'firebase/auth';
+import { doc, getDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { useState } from 'react';
@@ -25,11 +28,13 @@ import { useState } from 'react';
 const formSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(1, { message: 'Please enter your password.' }),
+  loginMode: z.enum(['citizen', 'admin']),
 });
 
 export default function LoginPage() {
   const { toast } = useToast();
   const auth = useAuth();
+  const firestore = useFirestore();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
 
@@ -38,28 +43,36 @@ export default function LoginPage() {
     defaultValues: {
       email: '',
       password: '',
+      loginMode: 'citizen',
     },
   });
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
     try {
-      await signInWithEmailAndPassword(auth, values.email, values.password);
+      const userCredential = await signInWithEmailAndPassword(auth, values.email, values.password);
+      const user = userCredential.user;
+
+      // Verify role if trying to login as admin
+      const userDocRef = doc(firestore, 'users', user.uid);
+      const userDoc = await getDoc(userDocRef);
+      const userData = userDoc.data();
+
+      if (values.loginMode === 'admin' && userData?.role !== 'admin') {
+        throw new Error('This account does not have administrator privileges.');
+      }
+
       toast({
         title: 'Login Successful',
-        description: "Welcome back! You're being redirected to your dashboard.",
+        description: `Welcome back! You are logged in as ${values.loginMode}.`,
       });
-      router.push('/dashboard');
+      
+      router.push(values.loginMode === 'admin' ? '/dashboard/admin' : '/dashboard');
     } catch (error: any) {
-      // Avoid console.error to prevent development overlay on user-input errors
-      const errorMessage = error.code === 'auth/invalid-credential' 
-        ? 'Invalid email or password. Please try again.' 
-        : (error.message || 'An unknown error occurred.');
-        
       toast({
         variant: 'destructive',
         title: 'Login Failed',
-        description: errorMessage,
+        description: error.message || 'Invalid credentials.',
       });
       setIsLoading(false);
     }
@@ -77,8 +90,28 @@ export default function LoginPage() {
             Sign in to your CityZen Reporter account.
           </p>
         </div>
+
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <FormField
+              control={form.control}
+              name="loginMode"
+              render={({ field }) => (
+                <FormItem>
+                  <Tabs 
+                    defaultValue={field.value} 
+                    onValueChange={(v) => field.onChange(v as 'citizen' | 'admin')} 
+                    className="w-full"
+                  >
+                    <TabsList className="grid w-full grid-cols-2">
+                      <TabsTrigger value="citizen">Citizen</TabsTrigger>
+                      <TabsTrigger value="admin">Admin</TabsTrigger>
+                    </TabsList>
+                  </Tabs>
+                </FormItem>
+              )}
+            />
+            
             <FormField
               control={form.control}
               name="email"
@@ -115,7 +148,7 @@ export default function LoginPage() {
             />
             <Button type="submit" className="w-full" disabled={isLoading}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Sign In
+              Sign In as {form.watch('loginMode') === 'admin' ? 'Admin' : 'Citizen'}
             </Button>
           </form>
         </Form>
