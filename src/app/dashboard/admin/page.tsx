@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Shield, Loader2, Filter, MapPin, Eye, Lock } from "lucide-react"
+import { Shield, Loader2, Filter, MapPin, Eye, Lock, AlertCircle } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase, useDoc } from "@/firebase"
 import { collectionGroup, query, where, orderBy, doc, updateDoc } from "firebase/firestore"
 import { useSearchParams } from "next/navigation"
@@ -55,8 +55,7 @@ export default function AdminDashboardPage() {
   const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
 
   const issuesQuery = useMemoFirebase(() => {
-    // PROTECT: Only provide the query if the user is confirmed as an admin
-    // We explicitly wait for userData to be available and role to be 'admin'
+    // Only attempt the query if the user is verified as an admin in the UI
     if (!firestore || !userData || userData.role !== 'admin') return null;
     
     // We use collectionGroup to find all 'issueReports' subcollections across all users
@@ -72,7 +71,7 @@ export default function AdminDashboardPage() {
     return q;
   }, [firestore, selectedState, selectedCity, userData]);
 
-  const { data: issues, isLoading: isIssuesLoading } = useCollection(issuesQuery);
+  const { data: issues, isLoading: isIssuesLoading, error: issuesError } = useCollection(issuesQuery);
 
   const handleStatusChange = async (userId: string, reportId: string, newStatus: string) => {
     if (!firestore) return;
@@ -126,6 +125,34 @@ export default function AdminDashboardPage() {
             </CardContent>
         </Card>
     );
+  }
+
+  // Handle Query/Permission Errors gracefully in the UI
+  if (issuesError) {
+      return (
+        <Card className="border-destructive/50">
+            <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-destructive">
+                    <AlertCircle className="h-5 w-5" />
+                    Database Connection Error
+                </CardTitle>
+                <CardDescription>
+                    We encountered an issue retrieving the reports.
+                </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                    This can happen if your administrator permissions are still being verified by the server or if a database index is missing.
+                </p>
+                <div className="bg-muted p-3 rounded text-xs font-mono break-all">
+                    {issuesError.message}
+                </div>
+                <Button onClick={() => window.location.reload()} variant="outline" size="sm">
+                    Retry Connection
+                </Button>
+            </CardContent>
+        </Card>
+      );
   }
 
   return (

@@ -3,18 +3,17 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper to check if the user is an admin. 
-    // Uses exists() to prevent rule abortion if the document is missing.
+    // Helper to check if the user is an admin.
+    // We use get() directly. If the document doesn't exist or role isn't admin, it returns false.
     function isAdmin() {
       return request.auth != null && 
-             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
     match /users/{userId} {
       // Users can manage their own profile
       allow get, update, delete: if request.auth != null && request.auth.uid == userId;
-      // Anyone authenticated can list users (for leaderboard), or see if a user exists
+      // Anyone authenticated can list users (for leaderboard)
       allow list: if request.auth != null;
       // Admins can see any profile
       allow get: if isAdmin();
