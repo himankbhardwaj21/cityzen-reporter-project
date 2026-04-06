@@ -1,4 +1,3 @@
-
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -170,7 +169,13 @@ export default function SignupPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel className="flex items-center gap-2"><Globe className="h-3 w-3" />State</FormLabel>
-                    <Select onValueChange={(v) => { field.onChange(v); form.setValue('city', ''); }} value={field.value}>
+                    <Select 
+                      onValueChange={(v) => { 
+                        field.onChange(v); 
+                        form.setValue('city', ''); 
+                      }} 
+                      value={field.value}
+                    >
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="State" />

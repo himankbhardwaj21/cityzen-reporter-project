@@ -4,8 +4,8 @@ export const states = [
     { "value": "AR", "label": "Arunachal Pradesh" },
     { "value": "AS", "label": "Assam" },
     { "value": "BR", "label": "Bihar" },
-    { "value": "CG", "label": "Chandigarh" },
-    { "value": "CH", "label": "Chhattisgarh" },
+    { "value": "CH", "label": "Chandigarh" },
+    { "value": "CT", "label": "Chhattisgarh" },
     { "value": "DH", "label": "Dadra and Nagar Haveli and Daman and Diu" },
     { "value": "DL", "label": "Delhi" },
     { "value": "GA", "label": "Goa" },
@@ -39,39 +39,198 @@ export const states = [
 
 export const cities: { [key: string]: { value: string, label: string }[] } = {
     "AN": [{ "value": "port-blair", "label": "Port Blair" }],
-    "AP": [{ "value": "visakhapatnam", "label": "Visakhapatnam" }, { "value": "vijayawada", "label": "Vijayawada" }, { "value": "guntur", "label": "Guntur" }],
-    "AR": [{ "value": "itanagar", "label": "Itanagar" }],
-    "AS": [{ "value": "guwahati", "label": "Guwahati" }, { "value": "dibrugarh", "label": "Dibrugarh" }],
-    "BR": [{ "value": "patna", "label": "Patna" }, { "value": "gaya", "label": "Gaya" }],
-    "CG": [{ "value": "chandigarh", "label": "Chandigarh" }],
-    "CH": [{ "value": "raipur", "label": "Raipur" }, { "value": "bhilai", "label": "Bhilai" }],
-    "DH": [{ "value": "daman", "label": "Daman" }, { "value": "silvassa", "label": "Silvassa" }],
-    "DL": [{ "value": "new-delhi", "label": "New Delhi" }],
-    "GA": [{ "value": "panaji", "label": "Panaji" }, { "value": "vasco-da-gama", "label": "Vasco da Gama" }],
-    "GJ": [{ "value": "ahmedabad", "label": "Ahmedabad" }, { "value": "surat", "label": "Surat" }, { "value": "vadodara", "label": "Vadodara" }],
-    "HR": [{ "value": "faridabad", "label": "Faridabad" }, { "value": "gurugram", "label": "Gurugram" }],
-    "HP": [{ "value": "shimla", "label": "Shimla" }, { "value": "manali", "label": "Manali" }],
-    "JK": [{ "value": "srinagar", "label": "Srinagar" }, { "value": "jammu", "label": "Jammu" }],
-    "JH": [{ "value": "ranchi", "label": "Ranchi" }, { "value": "jamshedpur", "label": "Jamshedpur" }],
-    "KA": [{ "value": "bengaluru", "label": "Bengaluru" }, { "value": "mysuru", "label": "Mysuru" }, { "value": "hubli", "label": "Hubli" }],
-    "KL": [{ "value": "thiruvananthapuram", "label": "Thiruvananthapuram" }, { "value": "kochi", "label": "Kochi" }],
-    "LA": [{ "value": "leh", "label": "Leh" }],
+    "AP": [
+        { "value": "visakhapatnam", "label": "Visakhapatnam" },
+        { "value": "vijayawada", "label": "Vijayawada" },
+        { "value": "guntur", "label": "Guntur" },
+        { "value": "nellore", "label": "Nellore" },
+        { "value": "kurnool", "label": "Kurnool" }
+    ],
+    "AR": [
+        { "value": "itanagar", "label": "Itanagar" },
+        { "value": "naharlagun", "label": "Naharlagun" },
+        { "value": "pasighat", "label": "Pasighat" }
+    ],
+    "AS": [
+        { "value": "guwahati", "label": "Guwahati" },
+        { "value": "dibrugarh", "label": "Dibrugarh" },
+        { "value": "silchar", "label": "Silchar" },
+        { "value": "jorhat", "label": "Jorhat" }
+    ],
+    "BR": [
+        { "value": "patna", "label": "Patna" },
+        { "value": "gaya", "label": "Gaya" },
+        { "value": "bhagalpur", "label": "Bhagalpur" },
+        { "value": "muzaffarpur", "label": "Muzaffarpur" }
+    ],
+    "CH": [{ "value": "chandigarh", "label": "Chandigarh" }],
+    "CT": [
+        { "value": "raipur", "label": "Raipur" },
+        { "value": "bhilai", "label": "Bhilai" },
+        { "value": "bilaspur", "label": "Bilaspur" },
+        { "value": "korba", "label": "Korba" }
+    ],
+    "DH": [
+        { "value": "daman", "label": "Daman" },
+        { "value": "diu", "label": "Diu" },
+        { "value": "silvassa", "label": "Silvassa" }
+    ],
+    "DL": [
+        { "value": "new-delhi", "label": "New Delhi" },
+        { "value": "north-delhi", "label": "North Delhi" },
+        { "value": "south-delhi", "label": "South Delhi" },
+        { "value": "east-delhi", "label": "East Delhi" },
+        { "value": "west-delhi", "label": "West Delhi" }
+    ],
+    "GA": [
+        { "value": "panaji", "label": "Panaji" },
+        { "value": "margaon", "label": "Margaon" },
+        { "value": "vasco-da-gama", "label": "Vasco da Gama" }
+    ],
+    "GJ": [
+        { "value": "ahmedabad", "label": "Ahmedabad" },
+        { "value": "surat", "label": "Surat" },
+        { "value": "vadodara", "label": "Vadodara" },
+        { "value": "rajkot", "label": "Rajkot" },
+        { "value": "bhavnagar", "label": "Bhavnagar" }
+    ],
+    "HR": [
+        { "value": "faridabad", "label": "Faridabad" },
+        { "value": "gurugram", "label": "Gurugram" },
+        { "value": "panipat", "label": "Panipat" },
+        { "value": "ambala", "label": "Ambala" }
+    ],
+    "HP": [
+        { "value": "shimla", "label": "Shimla" },
+        { "value": "dharamshala", "label": "Dharamshala" },
+        { "value": "mandi", "label": "Mandi" },
+        { "value": "solan", "label": "Solan" }
+    ],
+    "JK": [
+        { "value": "srinagar", "label": "Srinagar" },
+        { "value": "jammu", "label": "Jammu" },
+        { "value": "anantnag", "label": "Anantnag" }
+    ],
+    "JH": [
+        { "value": "ranchi", "label": "Ranchi" },
+        { "value": "jamshedpur", "label": "Jamshedpur" },
+        { "value": "dhanbad", "label": "Dhanbad" },
+        { "value": "bokaro", "label": "Bokaro" }
+    ],
+    "KA": [
+        { "value": "bengaluru", "label": "Bengaluru" },
+        { "value": "mysuru", "label": "Mysuru" },
+        { "value": "hubli-dharwad", "label": "Hubli-Dharwad" },
+        { "value": "mangalaru", "label": "Mangalaru" },
+        { "value": "belagavi", "label": "Belagavi" }
+    ],
+    "KL": [
+        { "value": "thiruvananthapuram", "label": "Thiruvananthapuram" },
+        { "value": "kochi", "label": "Kochi" },
+        { "value": "kozhikode", "label": "Kozhikode" },
+        { "value": "thrissur", "label": "Thrissur" }
+    ],
+    "LA": [
+        { "value": "leh", "label": "Leh" },
+        { "value": "kargil", "label": "Kargil" }
+    ],
     "LD": [{ "value": "kavaratti", "label": "Kavaratti" }],
-    "MP": [{ "value": "bhopal", "label": "Bhopal" }, { "value": "indore", "label": "Indore" }],
-    "MH": [{ "value": "mumbai", "label": "Mumbai" }, { "value": "pune", "label": "Pune" }, { "value": "nagpur", "label": "Nagpur" }],
-    "MN": [{ "value": "imphal", "label": "Imphal" }],
-    "ML": [{ "value": "shillong", "label": "Shillong" }],
-    "MZ": [{ "value": "aizawl", "label": "Aizawl" }],
-    "NL": [{ "value": "kohima", "label": "Kohima" }],
-    "OR": [{ "value": "bhubaneswar", "label": "Bhubaneswar" }, { "value": "cuttack", "label": "Cuttack" }],
-    "PY": [{ "value": "puducherry", "label": "Puducherry" }],
-    "PB": [{ "value": "ludhiana", "label": "Ludhiana" }, { "value": "amritsar", "label": "Amritsar" }],
-    "RJ": [{ "value": "jaipur", "label": "Jaipur" }, { "value": "jodhpur", "label": "Jodhpur" }],
-    "SK": [{ "value": "gangtok", "label": "Gangtok" }],
-    "TN": [{ "value": "chennai", "label": "Chennai" }, { "value": "coimbatore", "label": "Coimbatore" }, { "value": "madurai", "label": "Madurai" }],
-    "TG": [{ "value": "hyderabad", "label": "Hyderabad" }, { "value": "warangal", "label": "Warangal" }],
-    "TR": [{ "value": "agartala", "label": "Agartala" }],
-    "UP": [{ "value": "lucknow", "label": "Lucknow" }, { "value": "kanpur", "label": "Kanpur" }, { "value": "agra", "label": "Agra" }],
-    "UT": [{ "value": "dehradun", "label": "Dehradun" }, { "value": "haridwar", "label": "Haridwar" }],
-    "WB": [{ "value": "kolkata", "label": "Kolkata" }, { "value": "howrah", "label": "Howrah" }]
+    "MP": [
+        { "value": "indore", "label": "Indore" },
+        { "value": "bhopal", "label": "Bhopal" },
+        { "value": "jabalpur", "label": "Jabalpur" },
+        { "value": "gwalior", "label": "Gwalior" },
+        { "value": "ujjain", "label": "Ujjain" }
+    ],
+    "MH": [
+        { "value": "mumbai", "label": "Mumbai" },
+        { "value": "pune", "label": "Pune" },
+        { "value": "nagpur", "label": "Nagpur" },
+        { "value": "thane", "label": "Thane" },
+        { "value": "pimpri-chinchwad", "label": "Pimpri-Chinchwad" },
+        { "value": "nashik", "label": "Nashik" }
+    ],
+    "MN": [
+        { "value": "imphal", "label": "Imphal" },
+        { "value": "churachandpur", "label": "Churachandpur" }
+    ],
+    "ML": [
+        { "value": "shillong", "label": "Shillong" },
+        { "value": "tura", "label": "Tura" }
+    ],
+    "MZ": [
+        { "value": "aizawl", "label": "Aizawl" },
+        { "value": "lunglei", "label": "Lunglei" }
+    ],
+    "NL": [
+        { "value": "kohima", "label": "Kohima" },
+        { "value": "dimapur", "label": "Dimapur" }
+    ],
+    "OR": [
+        { "value": "bhubaneswar", "label": "Bhubaneswar" },
+        { "value": "cuttack", "label": "Cuttack" },
+        { "value": "rourkela", "label": "Rourkela" },
+        { "value": "brahmapur", "label": "Brahmapur" }
+    ],
+    "PY": [
+        { "value": "puducherry", "label": "Puducherry" },
+        { "value": "karaikal", "label": "Karaikal" }
+    ],
+    "PB": [
+        { "value": "ludhiana", "label": "Ludhiana" },
+        { "value": "amritsar", "label": "Amritsar" },
+        { "value": "jalandhar", "label": "Jalandhar" },
+        { "value": "patiala", "label": "Patiala" }
+    ],
+    "RJ": [
+        { "value": "jaipur", "label": "Jaipur" },
+        { "value": "jodhpur", "label": "Jodhpur" },
+        { "value": "kota", "label": "Kota" },
+        { "value": "bikaner", "label": "Bikaner" },
+        { "value": "ajmer", "label": "Ajmer" },
+        { "value": "udaipur", "label": "Udaipur" }
+    ],
+    "SK": [
+        { "value": "gangtok", "label": "Gangtok" },
+        { "value": "namchi", "label": "Namchi" }
+    ],
+    "TN": [
+        { "value": "chennai", "label": "Chennai" },
+        { "value": "coimbatore", "label": "Coimbatore" },
+        { "value": "madurai", "label": "Madurai" },
+        { "value": "tiruchirappalli", "label": "Tiruchirappalli" },
+        { "value": "salem", "label": "Salem" }
+    ],
+    "TG": [
+        { "value": "hyderabad", "label": "Hyderabad" },
+        { "value": "warangal", "label": "Warangal" },
+        { "value": "nizamabad", "label": "Nizamabad" },
+        { "value": "khammam", "label": "Khammam" }
+    ],
+    "TR": [
+        { "value": "agartala", "label": "Agartala" },
+        { "value": "udaipur-tr", "label": "Udaipur (TR)" }
+    ],
+    "UP": [
+        { "value": "lucknow", "label": "Lucknow" },
+        { "value": "kanpur", "label": "Kanpur" },
+        { "value": "ghaziabad", "label": "Ghaziabad" },
+        { "value": "agra", "label": "Agra" },
+        { "value": "meerut", "label": "Meerut" },
+        { "value": "varanasi", "label": "Varanasi" },
+        { "value": "prayagraj", "label": "Prayagraj" }
+    ],
+    "UT": [
+        { "value": "dehradun", "label": "Dehradun" },
+        { "value": "haridwar", "label": "Haridwar" },
+        { "value": "haldwani", "label": "Haldwani" },
+        { "value": "roorkee", "label": "Roorkee" }
+    ],
+    "WB": [
+        { "value": "kolkata", "label": "Kolkata" },
+        { "value": "howrah", "label": "Howrah" },
+        { "value": "durgapur", "label": "Durgapur" },
+        { "value": "asansol", "label": "Asansol" },
+        { "value": "siliguri", "label": "Siliguri" }
+    ]
 };
