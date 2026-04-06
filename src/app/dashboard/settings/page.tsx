@@ -10,7 +10,6 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-  CardFooter,
 } from '@/components/ui/card';
 import {
   Form,
@@ -33,7 +32,7 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
 import { Settings, User, MapPin, Globe, Loader2, Save } from 'lucide-react';
 import { useFirebase, useDoc, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
+import { doc, setDoc } from 'firebase/firestore';
 import { states, cities } from '@/lib/locations';
 
 const profileSchema = z.object({
@@ -85,12 +84,15 @@ export default function SettingsPage() {
     setIsUpdating(true);
     const userDocRef = doc(firestore, 'users', user.uid);
 
-    updateDoc(userDocRef, {
+    const updateData = {
       displayName: data.displayName,
       state: data.state,
       city: data.city,
       updatedAt: new Date().toISOString(),
-    })
+    };
+
+    // Use setDoc with merge: true to be more robust than updateDoc
+    setDoc(userDocRef, updateData, { merge: true })
       .then(() => {
         toast({
           title: 'Profile Updated',
@@ -101,7 +103,7 @@ export default function SettingsPage() {
         const permissionError = new FirestorePermissionError({
           path: userDocRef.path,
           operation: 'update',
-          requestResourceData: data,
+          requestResourceData: updateData,
         });
         errorEmitter.emit('permission-error', permissionError);
       })
@@ -174,7 +176,7 @@ export default function SettingsPage() {
                         <Select
                           onValueChange={(v) => {
                             field.onChange(v);
-                            form.setValue('city', '');
+                            form.setValue('city', ''); // Reset city when state changes
                           }}
                           value={field.value}
                         >
