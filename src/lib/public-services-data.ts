@@ -166,15 +166,36 @@ export const publicServicesData: Record<string, Record<string, Record<string, Se
     "haridwar": {
       "health": [
         { name: "District Hospital Haridwar (Mela Hospital)", address: "Near Railway Station, Haridwar", phone: "01334-227344", status: "Open 24/7", type: "District Hospital" },
-        { name: "District Female Hospital", address: "Devpura, Haridwar", phone: "01334-226422", status: "Open 24/7", type: "Hospital" }
+        { name: "District Female Hospital", address: "Devpura, Haridwar", phone: "01334-226422", status: "Open 24/7", type: "Hospital" },
+        { name: "Ramakrishna Mission Sevashrama", address: "Kankhal, Haridwar", phone: "01334-244176", status: "Open 24/7", type: "Charitable Hospital" }
       ],
       "transport": [
-        { name: "Haridwar Junction", address: "Railway Station Road, Haridwar", phone: "139", status: "Active", type: "Railway Station" },
+        { name: "Haridwar Junction Railway Station", address: "Railway Station Road, Haridwar", phone: "139", status: "Active", type: "Railway Station" },
         { name: "Haridwar Roadways Bus Stand", address: "Devpura, Haridwar", phone: "01334-227037", status: "Active", type: "Bus Terminal" }
       ],
       "safety": [
         { name: "Kotwali City Haridwar", address: "Near Har Ki Pauri, Haridwar", phone: "01334-227345", status: "Active", type: "Police Station" },
+        { name: "Police Station Kankhal", address: "Kankhal, Haridwar", phone: "01334-242333", status: "Active", type: "Police Station" },
         { name: "Fire Station Haridwar", address: "Mayapur, Haridwar", phone: "101", status: "Active", type: "Fire Station" }
+      ],
+      "education": [
+        { name: "Gurukula Kangri Vishwavidyalaya", address: "Puranpur, Haridwar", phone: "01334-249013", type: "University" },
+        { name: "Uttarakhand Sanskrit University", address: "Haridwar-Delhi Highway, Panjheri", phone: "01334-297022", type: "University" },
+        { name: "Kendriya Vidyalaya Haridwar", address: "BHEL, Haridwar", phone: "01334-231144", type: "School" }
+      ],
+      "agriculture": [
+        { name: "Krishi Vigyan Kendra (KVK) Haridwar", address: "Dhanouri, Haridwar", phone: "01332-232534", type: "Agriculture Center" },
+        { name: "Horticulture Department Office", address: "Roshnabad, Haridwar", phone: "01334-239122", type: "Government Office" }
+      ],
+      "infrastructure": [
+        { name: "Haridwar Roorkee Development Authority (HRDA)", address: "Tulsi Chowk, Haridwar", phone: "01334-227142", type: "Development Authority" },
+        { name: "PWD Office Haridwar", address: "Roshnabad, Haridwar", phone: "01334-239011", type: "Government Office" }
+      ],
+      "cybersecurity": [
+        { name: "Cyber Crime Cell Haridwar", address: "Police Lines, Roshnabad", phone: "01334-239222", type: "Specialized Unit" }
+      ],
+      "jobs": [
+        { name: "Employment Exchange Haridwar", address: "Roshnabad, Haridwar", phone: "01334-239123", type: "Employment Office" }
       ]
     }
   }
