@@ -161,6 +161,22 @@ export const publicServicesData: Record<string, Record<string, Record<string, Se
         { name: "Jaipur Police Commissionerate", address: "MI Road, Jaipur", phone: "100", status: "Active", type: "Police Station" }
       ]
     }
+  },
+  "UT": {
+    "haridwar": {
+      "health": [
+        { name: "District Hospital Haridwar (Mela Hospital)", address: "Near Railway Station, Haridwar", phone: "01334-227344", status: "Open 24/7", type: "District Hospital" },
+        { name: "District Female Hospital", address: "Devpura, Haridwar", phone: "01334-226422", status: "Open 24/7", type: "Hospital" }
+      ],
+      "transport": [
+        { name: "Haridwar Junction", address: "Railway Station Road, Haridwar", phone: "139", status: "Active", type: "Railway Station" },
+        { name: "Haridwar Roadways Bus Stand", address: "Devpura, Haridwar", phone: "01334-227037", status: "Active", type: "Bus Terminal" }
+      ],
+      "safety": [
+        { name: "Kotwali City Haridwar", address: "Near Har Ki Pauri, Haridwar", phone: "01334-227345", status: "Active", type: "Police Station" },
+        { name: "Fire Station Haridwar", address: "Mayapur, Haridwar", phone: "101", status: "Active", type: "Fire Station" }
+      ]
+    }
   }
 };
 
