@@ -1,9 +1,8 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, Bed, CalendarPlus, Video, FileText, Phone, MapPin, Building, Loader2 } from "lucide-react";
+import { HeartPulse, Bed, CalendarPlus, MapPin, Phone, Building, Loader2, Info } from "lucide-react";
 import { useFirebase, useDoc, useMemoFirebase } from "@/firebase";
 import { doc } from "firebase/firestore";
 import { getLocalizedServices } from "@/lib/public-services-data";
@@ -102,9 +101,11 @@ export default function HealthPage() {
           ) : (
             <Card className="border-dashed">
               <CardContent className="flex flex-col items-center justify-center py-12 text-center">
-                <HeartPulse className="h-12 w-12 text-muted-foreground opacity-20 mb-4" />
-                <p className="text-muted-foreground">No specific hospital data found for your city yet.</p>
-                <p className="text-xs text-muted-foreground mt-1">We are constantly updating our directory.</p>
+                <Info className="h-12 w-12 text-muted-foreground opacity-20 mb-4" />
+                <p className="text-muted-foreground font-medium">Limited Data for this Location</p>
+                <p className="text-xs text-muted-foreground mt-1 max-w-[250px]">
+                  We are currently integrating more local hospitals for {userData?.city}. Please check back soon or consult the state helpline.
+                </p>
               </CardContent>
             </Card>
           )}

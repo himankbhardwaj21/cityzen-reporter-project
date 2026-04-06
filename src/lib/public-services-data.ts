@@ -29,6 +29,11 @@ export const publicServicesData: Record<string, Record<string, Record<string, Se
     }
   },
   "MH": {
+    "general": {
+      "health": [
+        { name: "State General Hospital", address: "Main City Center", phone: "022-1234567", status: "Open 24/7", type: "Hospital" }
+      ]
+    },
     "mumbai": {
       "health": [
         { name: "KEM Hospital", address: "Acharya Donde Marg, Parel, Mumbai", phone: "022-24107000", status: "Open 24/7", type: "Hospital" },
@@ -62,16 +67,98 @@ export const publicServicesData: Record<string, Record<string, Record<string, Se
     "bengaluru": {
       "health": [
         { name: "Victoria Hospital", address: "Kalasipalyam, Bengaluru", phone: "080-26701150", status: "Open 24/7", type: "Hospital" },
-        { name: "NIMHANS", address: "Hosur Road, Bengaluru", phone: "080-26995000", status: "Open 24/7", type: "Specialized Hospital" },
-        { name: "Bowring Hospital", address: "Shivajinagar, Bengaluru", phone: "080-25591325", status: "Open 24/7", type: "Hospital" }
+        { name: "NIMHANS", address: "Hosur Road, Bengaluru", phone: "080-26995000", status: "Open 24/7", type: "Specialized Hospital" }
       ],
       "transport": [
         { name: "KSR Bengaluru City Junction", address: "Majestic, Bengaluru", phone: "139", status: "Active", type: "Railway Station" },
         { name: "Majestic Bus Station (KSRTC)", address: "Majestic, Bengaluru", phone: "080-22262420", status: "Active", type: "Bus Terminal" }
       ],
       "safety": [
-        { name: "Bengaluru City Police HQ", address: "Infantry Road, Bengaluru", phone: "112", status: "Active", type: "Police Station" },
-        { name: "High Ground Fire Station", address: "Sheshadri Road, Bengaluru", phone: "101", status: "Active", type: "Fire Station" }
+        { name: "Bengaluru City Police HQ", address: "Infantry Road, Bengaluru", phone: "112", status: "Active", type: "Police Station" }
+      ]
+    }
+  },
+  "WB": {
+    "kolkata": {
+      "health": [
+        { name: "Medical College and Hospital", address: "88, College St, Kolkata", phone: "033-22414901", status: "Open 24/7", type: "Hospital" },
+        { name: "SSKM Hospital", address: "244, AJC Bose Rd, Kolkata", phone: "033-22231589", status: "Open 24/7", type: "Hospital" }
+      ],
+      "transport": [
+        { name: "Howrah Junction", address: "Howrah Station Rd, Howrah", phone: "139", status: "Active", type: "Railway Station" },
+        { name: "Sealdah Railway Station", address: "Bepin Behari Ganguly St, Sealdah", phone: "139", status: "Active", type: "Railway Station" }
+      ],
+      "safety": [
+        { name: "Kolkata Police HQ (Lalbazar)", address: "18, Lalbazar St, Kolkata", phone: "100", status: "Active", type: "Police Station" }
+      ]
+    }
+  },
+  "TN": {
+    "chennai": {
+      "health": [
+        { name: "Rajiv Gandhi General Hospital", address: "Poonamallee High Rd, Chennai", phone: "044-25305000", status: "Open 24/7", type: "Hospital" }
+      ],
+      "transport": [
+        { name: "Chennai Central Railway Station", address: "Kannappar Thidal, Chennai", phone: "139", status: "Active", type: "Railway Station" },
+        { name: "Chennai Mofussil Bus Terminus (CMBT)", address: "Koyambedu, Chennai", phone: "044-24794705", status: "Active", type: "Bus Terminal" }
+      ],
+      "safety": [
+        { name: "Chennai City Police HQ", address: "Vepery High Rd, Chennai", phone: "100", status: "Active", type: "Police Station" }
+      ]
+    }
+  },
+  "TG": {
+    "hyderabad": {
+      "health": [
+        { name: "Osmania General Hospital", address: "Afzal Gunj, Hyderabad", phone: "040-24600146", status: "Open 24/7", type: "Hospital" },
+        { name: "Nizam's Institute of Medical Sciences", address: "Punjagutta, Hyderabad", phone: "040-23489000", status: "Open 24/7", type: "Hospital" }
+      ],
+      "transport": [
+        { name: "Secunderabad Junction", address: "Secunderabad", phone: "139", status: "Active", type: "Railway Station" },
+        { name: "Mahatma Gandhi Bus Station (MGBS)", address: "Gowliguda, Hyderabad", phone: "040-24614406", status: "Active", type: "Bus Terminal" }
+      ],
+      "safety": [
+        { name: "Hyderabad City Police Commissioner Office", address: "Basheerbagh, Hyderabad", phone: "100", status: "Active", type: "Police Station" }
+      ]
+    }
+  },
+  "GJ": {
+    "ahmedabad": {
+      "health": [
+        { name: "Civil Hospital Ahmedabad", address: "Asarwa, Ahmedabad", phone: "079-22683721", status: "Open 24/7", type: "Hospital" }
+      ],
+      "transport": [
+        { name: "Ahmedabad Junction (Kalupur)", address: "Kalupur, Ahmedabad", phone: "139", status: "Active", type: "Railway Station" }
+      ],
+      "safety": [
+        { name: "Ahmedabad City Police HQ", address: "Shahibaug, Ahmedabad", phone: "100", status: "Active", type: "Police Station" }
+      ]
+    }
+  },
+  "UP": {
+    "lucknow": {
+      "health": [
+        { name: "King George's Medical University", address: "Shah Mina Rd, Lucknow", phone: "0522-2257450", status: "Open 24/7", type: "Hospital" }
+      ],
+      "transport": [
+        { name: "Lucknow Charbagh Railway Station", address: "Charbagh, Lucknow", phone: "139", status: "Active", type: "Railway Station" }
+      ],
+      "safety": [
+        { name: "UP Police HQ", address: "Gomti Nagar, Lucknow", phone: "112", status: "Active", type: "Police Station" }
+      ]
+    }
+  },
+  "RJ": {
+    "jaipur": {
+      "health": [
+        { name: "Sawai Man Singh (SMS) Hospital", address: "Jawahar Lal Nehru Marg, Jaipur", phone: "0141-2560291", status: "Open 24/7", type: "Hospital" }
+      ],
+      "transport": [
+        { name: "Jaipur Junction", address: "Railway Station Rd, Jaipur", phone: "139", status: "Active", type: "Railway Station" },
+        { name: "Sindhi Camp Bus Stand", address: "Sindhi Camp, Jaipur", phone: "0141-2205734", status: "Active", type: "Bus Terminal" }
+      ],
+      "safety": [
+        { name: "Jaipur Police Commissionerate", address: "MI Road, Jaipur", phone: "100", status: "Active", type: "Police Station" }
       ]
     }
   }
@@ -80,7 +167,18 @@ export const publicServicesData: Record<string, Record<string, Record<string, Se
 export function getLocalizedServices(state: string, city: string, category: string): ServiceContact[] {
   const stateData = publicServicesData[state];
   if (!stateData) return [];
+  
+  // Try city specific first
   const cityData = stateData[city];
-  if (!cityData) return [];
-  return cityData[category] || [];
+  if (cityData && cityData[category]) {
+    return cityData[category];
+  }
+
+  // Fallback to "general" for the state if city isn't found
+  const generalData = stateData["general"];
+  if (generalData && generalData[category]) {
+    return generalData[category];
+  }
+
+  return [];
 }
