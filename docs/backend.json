@@ -31,6 +31,14 @@
           "enum": ["citizen", "admin"],
           "default": "citizen"
         },
+        "state": {
+          "type": "string",
+          "description": "The state where the user resides/operates."
+        },
+        "city": {
+          "type": "string",
+          "description": "The city where the user resides/operates."
+        },
         "badge": {
           "type": "string",
           "description": "Badge earned by the user (e.g., Bronze Reporter, Silver Reporter)."
@@ -45,7 +53,9 @@
         "id",
         "email",
         "displayName",
-        "role"
+        "role",
+        "state",
+        "city"
       ]
     },
     "IssueReport": {

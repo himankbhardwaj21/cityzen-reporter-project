@@ -19,7 +19,6 @@ import { Badge } from "@/components/ui/badge"
 import { Shield, Loader2, Filter, MapPin, Eye, Lock, AlertCircle } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase, useDoc } from "@/firebase"
 import { collectionGroup, query, where, doc, updateDoc } from "firebase/firestore"
-import { useSearchParams } from "next/navigation"
 import {
   Select,
   SelectContent,
@@ -40,13 +39,9 @@ import { useToast } from "@/hooks/use-toast"
 
 export default function AdminDashboardPage() {
   const { firestore, user } = useFirebase();
-  const searchParams = useSearchParams();
   const { toast } = useToast();
 
-  const selectedState = searchParams.get('state');
-  const selectedCity = searchParams.get('city');
-
-  // Fetch user profile to verify role before running admin queries
+  // Fetch user profile to get their assigned location and verify role
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
@@ -55,22 +50,21 @@ export default function AdminDashboardPage() {
   const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
 
   const issuesQuery = useMemoFirebase(() => {
-    // Only attempt the query if the user is verified as an admin in the UI
+    // Only attempt the query if the user is verified as an admin
     if (!firestore || !userData || userData.role !== 'admin') return null;
     
-    // We use collectionGroup to find all 'issueReports' subcollections across all users
-    // Removed orderBY to avoid immediate requirement for composite indexes which can cause permission errors
     let q = query(collectionGroup(firestore, 'issueReports'));
     
-    if (selectedState) {
-        q = query(q, where('state', '==', selectedState));
+    // Filter by the Admin's home location automatically
+    if (userData.state) {
+        q = query(q, where('state', '==', userData.state));
     }
-    if (selectedCity) {
-        q = query(q, where('city', '==', selectedCity));
+    if (userData.city) {
+        q = query(q, where('city', '==', userData.city));
     }
     
     return q;
-  }, [firestore, selectedState, selectedCity, userData]);
+  }, [firestore, userData]);
 
   const { data: issues, isLoading: isIssuesLoading, error: issuesError } = useCollection(issuesQuery);
 
@@ -96,7 +90,6 @@ export default function AdminDashboardPage() {
     }
   };
 
-  // Show loading while checking authorization
   if (isUserLoading) {
     return (
         <div className="flex h-[60vh] items-center justify-center">
@@ -105,7 +98,6 @@ export default function AdminDashboardPage() {
     );
   }
 
-  // Explicitly handle unauthorized access
   if (!userData || userData.role !== 'admin') {
     return (
         <Card className="border-destructive/50">
@@ -120,15 +112,13 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent>
                 <p className="text-sm text-muted-foreground">
-                    This area is reserved for government officials and platform administrators. 
-                    Please return to your citizen dashboard.
+                    This area is reserved for government officials and platform administrators.
                 </p>
             </CardContent>
         </Card>
     );
   }
 
-  // Handle Query/Permission Errors gracefully in the UI
   if (issuesError) {
       return (
         <Card className="border-destructive/50">
@@ -143,11 +133,8 @@ export default function AdminDashboardPage() {
             </CardHeader>
             <CardContent className="space-y-4">
                 <p className="text-sm text-muted-foreground">
-                    This can happen if your administrator permissions are still being verified by the server or if a database index is missing.
-                </p>
-                <div className="bg-muted p-3 rounded text-xs font-mono break-all">
                     {issuesError.message}
-                </div>
+                </p>
                 <Button onClick={() => window.location.reload()} variant="outline" size="sm">
                     Retry Connection
                 </Button>
@@ -156,7 +143,6 @@ export default function AdminDashboardPage() {
       );
   }
 
-  // Sort issues in memory since we removed it from the query for better compatibility
   const sortedIssues = issues ? [...issues].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()) : [];
 
   return (
@@ -170,15 +156,13 @@ export default function AdminDashboardPage() {
                     Civic Issue Management
                 </CardTitle>
                 <CardDescription>
-                    Monitor and manage reports for {selectedCity || selectedState || 'all locations'}.
+                    Monitoring reports for <strong>{userData.city}, {userData.state}</strong>.
                 </CardDescription>
             </div>
-            {(selectedState || selectedCity) && (
-                <Badge variant="secondary" className="gap-1">
-                    <MapPin className="h-3 w-3" />
-                    {selectedCity ? `${selectedCity}, ${selectedState}` : selectedState}
-                </Badge>
-            )}
+            <Badge variant="secondary" className="gap-1">
+                <MapPin className="h-3 w-3" />
+                {userData.city}, {userData.state}
+            </Badge>
           </div>
         </CardHeader>
         <CardContent>
@@ -190,7 +174,7 @@ export default function AdminDashboardPage() {
             <div className="text-center p-12 text-muted-foreground border-2 border-dashed rounded-lg">
                 <Filter className="mx-auto h-12 w-12 opacity-20 mb-4" />
                 <p className="text-lg font-medium">No issues found</p>
-                <p className="text-sm">Try adjusting your state or city filter in the header.</p>
+                <p className="text-sm">There are currently no active reports in your jurisdiction.</p>
             </div>
           ) : (
             <Table>
@@ -272,10 +256,6 @@ export default function AdminDashboardPage() {
                                                 <h4 className="text-sm font-semibold mb-1">Priority</h4>
                                                 <Badge variant="outline">{issue.priority}</Badge>
                                             </div>
-                                        </div>
-                                        <div>
-                                            <h4 className="text-sm font-semibold mb-1">Assigned Department</h4>
-                                            <div className="text-sm text-muted-foreground">{issue.departmentId}</div>
                                         </div>
                                     </div>
                                     <div>

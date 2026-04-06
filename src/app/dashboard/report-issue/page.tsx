@@ -29,15 +29,12 @@ import { useToast } from '@/hooks/use-toast';
 import { suggestIssueTypeFromImage } from '@/ai/flows/suggest-issue-type-from-image';
 import { predictIssueSeverity } from '@/ai/flows/predict-issue-severity';
 import { suggestDepartmentForIssue } from '@/ai/flows/suggest-department-for-issue';
-import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
+import { useFirestore, useUser, errorEmitter, FirestorePermissionError, useDoc, useMemoFirebase } from '@/firebase';
 import { doc, setDoc, increment } from 'firebase/firestore';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { states, cities } from '@/lib/locations';
+import { useRouter } from 'next/navigation';
 
 const issueSchema = z.object({
   category: z.string().min(1, { message: 'Please select a category.' }),
-  state: z.string().min(1, { message: 'Please select a state.' }),
-  city: z.string().min(1, { message: 'Please select a city.' }),
   location: z.string().min(1, { message: 'Please enter a detailed location.' }),
   description: z.string().min(10, { message: 'Please provide a detailed description.' }),
   image: z.string().optional(),
@@ -61,27 +58,28 @@ const issueCategories = [
 export default function ReportIssuePage() {
   const { toast } = useToast();
   const router = useRouter();
-  const searchParams = useSearchParams();
   const { user } = useUser();
   const firestore = useFirestore();
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [isAiLoading, setIsAiLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  // Get user profile for location
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+  const { data: userData } = useDoc(userDocRef);
+
   const form = useForm<IssueFormValues>({
     resolver: zodResolver(issueSchema),
     defaultValues: {
       category: '',
-      state: searchParams.get('state') || '',
-      city: searchParams.get('city') || '',
       location: '',
       description: '',
       image: '',
     },
   });
-
-  const selectedState = form.watch('state');
-  const availableCities = selectedState ? cities[selectedState] || [] : [];
 
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
@@ -119,7 +117,7 @@ export default function ReportIssuePage() {
   };
 
   const onSubmit = async (data: IssueFormValues) => {
-    if (!user || !firestore) return;
+    if (!user || !firestore || !userData) return;
 
     try {
         const reportId = crypto.randomUUID();
@@ -129,8 +127,8 @@ export default function ReportIssuePage() {
             id: reportId,
             userId: user.uid,
             category: data.category,
-            state: data.state,
-            city: data.city,
+            state: userData.state,
+            city: userData.city,
             location: data.location,
             description: data.description,
             imageUrl: data.image || '',
@@ -162,7 +160,7 @@ export default function ReportIssuePage() {
 
         toast({
             title: 'Issue Reported!',
-            description: 'Your report has been submitted. You earned 10 reward points!',
+            description: `Your report for ${userData.city} has been submitted. You earned 10 reward points!`,
         });
 
         router.push('/dashboard/my-reports');
@@ -180,7 +178,7 @@ export default function ReportIssuePage() {
       <CardHeader>
         <CardTitle>Report a New Issue</CardTitle>
         <CardDescription>
-          Provide details about the civic issue. You'll earn 10 points for every verified report.
+          Reporting for <strong>{userData?.city || '...'}, {userData?.state || '...'}</strong>.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -212,57 +210,6 @@ export default function ReportIssuePage() {
                     </FormItem>
                   )}
                 />
-
-                <div className="grid grid-cols-2 gap-4">
-                    <FormField
-                    control={form.control}
-                    name="state"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel className="flex items-center gap-2"><Globe className="h-4 w-4" />State</FormLabel>
-                        <Select onValueChange={(v) => { field.onChange(v); form.setValue('city', ''); }} value={field.value}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select State" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                            {states.map((s) => (
-                                <SelectItem key={s.value} value={s.value}>
-                                {s.label}
-                                </SelectItem>
-                            ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                    <FormField
-                    control={form.control}
-                    name="city"
-                    render={({ field }) => (
-                        <FormItem>
-                        <FormLabel>City</FormLabel>
-                        <Select onValueChange={field.onChange} value={field.value} disabled={!selectedState}>
-                            <FormControl>
-                            <SelectTrigger>
-                                <SelectValue placeholder="Select City" />
-                            </SelectTrigger>
-                            </FormControl>
-                            <SelectContent>
-                            {availableCities.map((c) => (
-                                <SelectItem key={c.value} value={c.value}>
-                                {c.label}
-                                </SelectItem>
-                            ))}
-                            </SelectContent>
-                        </Select>
-                        <FormMessage />
-                        </FormItem>
-                    )}
-                    />
-                </div>
 
                 <FormField
                   control={form.control}
@@ -339,7 +286,7 @@ export default function ReportIssuePage() {
 
             <div className="flex justify-end gap-4">
                 <Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button>
-                <Button type="submit" disabled={form.formState.isSubmitting}>
+                <Button type="submit" disabled={form.formState.isSubmitting || !userData}>
                     {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                     Submit Report & Earn Points
                 </Button>

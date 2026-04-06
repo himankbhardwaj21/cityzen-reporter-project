@@ -28,14 +28,17 @@ import { useAuth, useFirestore } from '@/firebase';
 import { createUserWithEmailAndPassword, updateProfile } from 'firebase/auth';
 import { doc, setDoc } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
+import { Loader2, Globe, MapPin } from 'lucide-react';
 import { useState } from 'react';
+import { states, cities } from '@/lib/locations';
 
 const formSchema = z.object({
   displayName: z.string().min(1, { message: 'Please enter your name.' }),
   email: z.string().email({ message: 'Please enter a valid email.' }),
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
   role: z.enum(['citizen', 'admin'], { required_error: 'Please select a role.' }),
+  state: z.string().min(1, { message: 'Please select your state.' }),
+  city: z.string().min(1, { message: 'Please select your city.' }),
 });
 
 export default function SignupPage() {
@@ -52,8 +55,13 @@ export default function SignupPage() {
       email: '',
       password: '',
       role: 'citizen',
+      state: '',
+      city: '',
     },
   });
+
+  const selectedState = form.watch('state');
+  const availableCities = selectedState ? cities[selectedState] || [] : [];
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -72,12 +80,14 @@ export default function SignupPage() {
         email: values.email,
         rewardPoints: 0,
         role: values.role,
+        state: values.state,
+        city: values.city,
         createdAt: new Date().toISOString(),
       });
 
       toast({
         title: 'Account Created',
-        description: `Welcome! You've joined as a ${values.role}.`,
+        description: `Welcome! You've joined as a ${values.role} in ${values.city}.`,
       });
 
       router.push('/dashboard');
@@ -92,7 +102,7 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4">
+    <div className="flex min-h-screen items-center justify-center bg-background p-4 py-12">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
           <Logo className="mx-auto h-12 w-12 text-primary" />
@@ -104,7 +114,7 @@ export default function SignupPage() {
           </p>
         </div>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             <FormField
               control={form.control}
               name="displayName"
@@ -152,6 +162,58 @@ export default function SignupPage() {
                 </FormItem>
               )}
             />
+            
+            <div className="grid grid-cols-2 gap-4">
+              <FormField
+                control={form.control}
+                name="state"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2"><Globe className="h-3 w-3" />State</FormLabel>
+                    <Select onValueChange={(v) => { field.onChange(v); form.setValue('city', ''); }} value={field.value}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="State" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {states.map((s) => (
+                          <SelectItem key={s.value} value={s.value}>
+                            {s.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <FormField
+                control={form.control}
+                name="city"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel className="flex items-center gap-2"><MapPin className="h-3 w-3" />City</FormLabel>
+                    <Select onValueChange={field.onChange} value={field.value} disabled={!selectedState}>
+                      <FormControl>
+                        <SelectTrigger>
+                          <SelectValue placeholder="City" />
+                        </SelectTrigger>
+                      </FormControl>
+                      <SelectContent>
+                        {availableCities.map((c) => (
+                          <SelectItem key={c.value} value={c.value}>
+                            {c.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+
             <FormField
               control={form.control}
               name="role"
@@ -179,7 +241,7 @@ export default function SignupPage() {
             </Button>
           </form>
         </Form>
-        <p className="text-center text-sm text-muted-foreground">
+        <p className="text-center text-sm text-muted-foreground mt-4">
           Already have an account?{' '}
           <Link href="/" className="font-medium text-primary hover:underline">
             Sign in
