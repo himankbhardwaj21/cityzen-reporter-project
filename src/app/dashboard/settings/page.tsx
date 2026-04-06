@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -91,7 +92,6 @@ export default function SettingsPage() {
       updatedAt: new Date().toISOString(),
     };
 
-    // Use setDoc with merge: true to be more robust than updateDoc
     setDoc(userDocRef, updateData, { merge: true })
       .then(() => {
         toast({
@@ -174,10 +174,12 @@ export default function SettingsPage() {
                           <Globe className="h-4 w-4" /> Registered State
                         </FormLabel>
                         <Select
+                          key={`state-${userData?.state}`}
                           onValueChange={(v) => {
                             field.onChange(v);
-                            form.setValue('city', ''); // Reset city when state changes
+                            form.setValue('city', '');
                           }}
+                          defaultValue={userData?.state}
                           value={field.value}
                         >
                           <FormControl>
@@ -207,7 +209,9 @@ export default function SettingsPage() {
                           <MapPin className="h-4 w-4" /> Home City
                         </FormLabel>
                         <Select
+                          key={`city-${userData?.state}-${userData?.city}`}
                           onValueChange={field.onChange}
+                          defaultValue={userData?.city}
                           value={field.value}
                           disabled={!selectedState}
                         >
