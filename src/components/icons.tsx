@@ -3,6 +3,7 @@ import { SVGProps } from "react";
 /**
  * Modern, minimal logo for CityZen Reporter.
  * Concept: City + Shield representing trust, safety, and urban infrastructure.
+ * Design: Minimal skyline (3 buildings) centered inside a professional shield.
  */
 export const Logo = (props: SVGProps<SVGSVGElement>) => (
   <svg
@@ -15,17 +16,24 @@ export const Logo = (props: SVGProps<SVGSVGElement>) => (
     strokeLinejoin="round"
     {...props}
   >
-    {/* The Shield Outline */}
+    {/* The Shield Outline - representing safety and governance */}
     <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
     
-    {/* Minimal Skyline centered inside - 3 geometric buildings */}
-    <path d="M8 17v-4h2.5v4" fill="currentColor" stroke="none" />
-    <path d="M11 17v-8h2v8" fill="currentColor" stroke="none" />
-    <path d="M13.5 17v-5h2.5v5" fill="currentColor" stroke="none" />
-    
-    {/* Subtle dot representing the location/map marker hint */}
-    <circle cx="12" cy="6" r="1.2" fill="currentColor" stroke="none" />
+    {/* Minimal Skyline centered inside - 3 geometric buildings representing urban infrastructure */}
+    <rect x="7.5" y="14" width="2.5" height="4" rx="0.5" fill="currentColor" stroke="none" />
+    <rect x="10.5" y="10" width="3" height="8" rx="0.5" fill="currentColor" stroke="none" />
+    <rect x="14" y="13" width="2.5" height="5" rx="0.5" fill="currentColor" stroke="none" />
   </svg>
+);
+
+/**
+ * Logo with text version for brand consistency.
+ */
+export const LogoWithText = ({ className }: { className?: string }) => (
+  <div className={`flex items-center gap-2 ${className}`}>
+    <Logo className="w-8 h-8 text-primary" />
+    <span className="text-xl font-bold tracking-tight">CityZen Reporter</span>
+  </div>
 );
 
 export const GoogleIcon = (props: SVGProps<SVGSVGElement>) => (

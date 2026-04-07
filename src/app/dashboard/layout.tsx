@@ -1,4 +1,3 @@
-
 'use client';
 import { type ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -9,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { PlusCircle, Loader2 } from 'lucide-react';
 import { useUser } from '@/firebase';
+import { Logo } from '@/components/icons';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
@@ -41,7 +41,10 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
             <header className="flex h-auto min-h-14 flex-wrap items-center justify-between gap-4 border-b bg-background px-4 py-2 sm:px-6 sm:flex-nowrap sticky top-0 z-30">
                 <div className='flex items-center gap-4'>
                     <SidebarTrigger className="md:hidden" />
-                    <h1 className="font-semibold text-lg whitespace-nowrap">{pageTitle}</h1>
+                    <div className="flex items-center gap-2">
+                        <Logo className="h-6 w-6 text-primary" />
+                        <h1 className="font-semibold text-lg whitespace-nowrap">{pageTitle}</h1>
+                    </div>
                 </div>
                 <div className="flex items-center gap-4 ml-auto">
                     <Button asChild size="sm" className="gap-2 hidden sm:flex">

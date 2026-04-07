@@ -1,4 +1,3 @@
-
 'use client';
 import {
   Sidebar,
@@ -113,8 +112,8 @@ export function MainSidebar({ user }: MainSidebarProps) {
     <Sidebar>
       <SidebarHeader>
         <div className="flex items-center gap-2 p-2">
-          <Logo className="w-8 h-8 text-primary" />
-          <div className="text-lg font-semibold truncate">CityZen Reporter</div>
+          <Logo className="w-10 h-10 text-primary" />
+          <div className="text-lg font-bold truncate">CityZen Reporter</div>
         </div>
       </SidebarHeader>
       <SidebarContent className="p-0">

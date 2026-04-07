@@ -104,7 +104,7 @@ export default function SignupPage() {
     <div className="flex min-h-screen items-center justify-center bg-background p-4 py-12">
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
-          <Logo className="mx-auto h-12 w-12 text-primary" />
+          <Logo className="mx-auto h-16 w-16 text-primary" />
           <h1 className="mt-6 text-3xl font-bold tracking-tight">
             Create an Account
           </h1>
