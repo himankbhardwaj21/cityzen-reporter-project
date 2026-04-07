@@ -3,9 +3,9 @@
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { HeartPulse, Bed, CalendarPlus, MapPin, Phone, Building, Loader2, Info } from "lucide-react";
-import { useFirebase, useDoc, useMemoFirebase } from "@/firebase";
-import { doc } from "firebase/firestore";
+import { HeartPulse, Bed, CalendarPlus, MapPin, Phone, Building, Loader2, Info, ExternalLink, ShieldCheck } from "lucide-react";
+import { useFirebase, useDoc, useMemoFirebase, useCollection } from "@/firebase";
+import { doc, collection, query, where } from "firebase/firestore";
 import { getLocalizedServices } from "@/lib/public-services-data";
 import { Badge } from "@/components/ui/badge";
 
@@ -32,13 +32,20 @@ export default function HealthPage() {
     return doc(firestore, 'users', user.uid);
   }, [firestore, user]);
 
-  const { data: userData, isLoading } = useDoc(userDocRef);
+  const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
+
+  const dynamicServicesQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'publicServices'), where('category', '==', 'health'));
+  }, [firestore]);
+
+  const { data: dynamicServices, isLoading: isDynamicLoading } = useCollection(dynamicServicesQuery);
 
   const localizedHospitals = userData 
     ? getLocalizedServices(userData.state, userData.city, "health")
     : [];
 
-  if (isLoading) {
+  if (isUserLoading) {
     return (
       <div className="flex h-[60vh] items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin text-primary" />
@@ -123,9 +130,34 @@ export default function HealthPage() {
 
         <div className="space-y-6">
           <h3 className="text-lg font-semibold flex items-center gap-2">
-             Digital Health
+             Official Digital Portals
           </h3>
           <div className="space-y-4">
+            {isDynamicLoading ? (
+              <div className="flex justify-center p-4">
+                <Loader2 className="h-4 w-4 animate-spin" />
+              </div>
+            ) : dynamicServices?.map((service) => (
+              <Card key={service.id} className="border-primary/20 bg-primary/5">
+                <CardHeader className="p-4 flex flex-row items-center gap-3 space-y-0">
+                  <div className="p-2 bg-primary/10 rounded-md">
+                    <ShieldCheck className="h-5 w-5 text-primary" />
+                  </div>
+                  <div>
+                    <CardTitle className="text-sm">{service.name}</CardTitle>
+                  </div>
+                </CardHeader>
+                <CardContent className="px-4 pb-4">
+                  <p className="text-xs text-muted-foreground mb-3">{service.description}</p>
+                  <Button size="sm" className="w-full gap-2" asChild>
+                    <a href={service.url} target="_blank" rel="noopener noreferrer">
+                      Launch Portal <ExternalLink className="h-3 w-3" />
+                    </a>
+                  </Button>
+                </CardContent>
+              </Card>
+            ))}
+
             {healthFeatures.map((feature) => (
               <Card key={feature.title}>
                 <CardHeader className="p-4 flex flex-row items-center gap-3 space-y-0">

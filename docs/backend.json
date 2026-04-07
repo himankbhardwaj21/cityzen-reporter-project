@@ -210,13 +210,19 @@
           "type": "string",
           "description": "URL to access the public service.",
           "format": "uri"
+        },
+        "category": {
+          "type": "string",
+          "description": "The category of service (e.g., health, transport).",
+          "enum": ["health", "transport", "safety", "infrastructure", "education", "agriculture", "cybersecurity", "jobs"]
         }
       },
       "required": [
         "id",
         "name",
         "description",
-        "url"
+        "url",
+        "category"
       ]
     },
     "Upvote": {

@@ -1,3 +1,4 @@
+
 'use client';
 import { useState } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -10,7 +11,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card"
-import { Globe, Loader2, ExternalLink, ShieldCheck, Plus, Trash2, Lock } from "lucide-react"
+import { Globe, Loader2, ExternalLink, ShieldCheck, Plus, Trash2, Lock, Edit2, Tag } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from "@/firebase"
 import { collection, doc, setDoc, deleteDoc } from "firebase/firestore"
 import { Badge } from "@/components/ui/badge"
@@ -34,21 +35,41 @@ import {
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { useToast } from "@/hooks/use-toast"
 
 const serviceSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   description: z.string().min(10, "Description must be at least 10 characters"),
   url: z.string().url("Please enter a valid URL"),
+  category: z.string().min(1, "Please select a category"),
 });
 
 type ServiceFormValues = z.infer<typeof serviceSchema>;
+
+const categories = [
+  { value: "health", label: "Health Help" },
+  { value: "transport", label: "Transport" },
+  { value: "safety", label: "Safety & Law" },
+  { value: "infrastructure", label: "Infrastructure" },
+  { value: "education", label: "Education" },
+  { value: "agriculture", label: "Agriculture" },
+  { value: "cybersecurity", label: "Cybersecurity" },
+  { value: "jobs", label: "Jobs & Skills" },
+];
 
 export default function ManagePublicServicesPage() {
   const { firestore, user } = useFirebase();
   const { toast } = useToast();
   const [isAdding, setIsAdding] = useState(false);
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  const [editingService, setEditingService] = useState<any>(null);
 
   // Fetch user profile to verify role
   const userDocRef = useMemoFirebase(() => {
@@ -71,6 +92,7 @@ export default function ManagePublicServicesPage() {
       name: '',
       description: '',
       url: '',
+      category: '',
     },
   });
 
@@ -78,7 +100,7 @@ export default function ManagePublicServicesPage() {
     if (!firestore) return;
     setIsAdding(true);
     
-    const serviceId = crypto.randomUUID();
+    const serviceId = editingService?.id || crypto.randomUUID();
     const serviceData = {
       id: serviceId,
       ...values,
@@ -86,19 +108,20 @@ export default function ManagePublicServicesPage() {
 
     const serviceDocRef = doc(firestore, 'publicServices', serviceId);
 
-    setDoc(serviceDocRef, serviceData)
+    setDoc(serviceDocRef, serviceData, { merge: true })
       .then(() => {
         toast({
-          title: "Service Added",
-          description: `${values.name} has been successfully added to the portal.`,
+          title: editingService ? "Service Updated" : "Service Added",
+          description: `${values.name} has been successfully saved.`,
         });
         setIsDialogOpen(false);
         form.reset();
+        setEditingService(null);
       })
       .catch(async (error) => {
         errorEmitter.emit('permission-error', new FirestorePermissionError({
           path: serviceDocRef.path,
-          operation: 'create',
+          operation: editingService ? 'update' : 'create',
           requestResourceData: serviceData
         }));
       })
@@ -125,6 +148,28 @@ export default function ManagePublicServicesPage() {
           operation: 'delete'
         }));
       });
+  };
+
+  const openEdit = (service: any) => {
+    setEditingService(service);
+    form.reset({
+      name: service.name,
+      description: service.description,
+      url: service.url,
+      category: service.category,
+    });
+    setIsDialogOpen(true);
+  };
+
+  const openAdd = () => {
+    setEditingService(null);
+    form.reset({
+      name: '',
+      description: '',
+      url: '',
+      category: '',
+    });
+    setIsDialogOpen(true);
   };
 
   if (isUserLoading) {
@@ -162,26 +207,55 @@ export default function ManagePublicServicesPage() {
                 Digital Service Management
               </CardTitle>
               <CardDescription>
-                Configure and monitor the external public service portals offered to citizens.
+                Configure digital public services categories shown to citizens.
               </CardDescription>
             </div>
             
-            <Dialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
+            <Dialog open={isDialogOpen} onOpenChange={(open) => {
+              setIsDialogOpen(open);
+              if (!open) setEditingService(null);
+            }}>
               <DialogTrigger asChild>
-                <Button className="gap-2">
+                <Button className="gap-2" onClick={openAdd}>
                   <Plus className="h-4 w-4" />
                   Add New Portal
                 </Button>
               </DialogTrigger>
               <DialogContent className="sm:max-w-[425px]">
                 <DialogHeader>
-                  <DialogTitle>Add Public Service</DialogTitle>
+                  <DialogTitle>{editingService ? "Edit Public Service" : "Add Public Service"}</DialogTitle>
                   <DialogDescription>
-                    Create a new link to an external government or municipal service portal.
+                    {editingService 
+                      ? "Update the details for this external government service." 
+                      : "Create a new link to an external government or municipal service portal."}
                   </DialogDescription>
                 </DialogHeader>
                 <Form {...form}>
                   <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4 pt-4">
+                    <FormField
+                      control={form.control}
+                      name="category"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel>Service Category</FormLabel>
+                          <Select onValueChange={field.onChange} value={field.value}>
+                            <FormControl>
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select Category" />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              {categories.map((cat) => (
+                                <SelectItem key={cat.value} value={cat.value}>
+                                  {cat.label}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                     <FormField
                       control={form.control}
                       name="name"
@@ -228,7 +302,7 @@ export default function ManagePublicServicesPage() {
                     <DialogFooter className="pt-4">
                       <Button type="submit" disabled={isAdding}>
                         {isAdding && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                        Add Service
+                        {editingService ? "Save Changes" : "Add Service"}
                       </Button>
                     </DialogFooter>
                   </form>
@@ -248,8 +322,22 @@ export default function ManagePublicServicesPage() {
                 <Card key={service.id} className="bg-muted/30 group relative">
                   <CardHeader className="p-4 pb-2">
                     <div className="flex justify-between items-start">
-                      <CardTitle className="text-sm">{service.name}</CardTitle>
+                      <div className="space-y-1">
+                        <CardTitle className="text-sm">{service.name}</CardTitle>
+                        <Badge variant="outline" className="text-[9px] uppercase tracking-wider flex items-center gap-1 w-fit">
+                          <Tag className="h-2 w-2" />
+                          {categories.find(c => c.value === service.category)?.label || service.category}
+                        </Badge>
+                      </div>
                       <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Button 
+                          variant="ghost" 
+                          size="icon" 
+                          className="h-6 w-6"
+                          onClick={() => openEdit(service)}
+                        >
+                          <Edit2 className="h-3 w-3" />
+                        </Button>
                         <Button 
                           variant="ghost" 
                           size="icon" 
@@ -268,7 +356,7 @@ export default function ManagePublicServicesPage() {
                     <div className="flex items-center justify-between">
                       <Badge variant="outline" className="text-[10px] flex gap-1 items-center">
                         <ShieldCheck className="h-2 w-2 text-green-500" />
-                        Verified Portal
+                        Verified
                       </Badge>
                       <Button variant="ghost" size="sm" className="h-7 text-xs gap-1" asChild>
                         <a href={service.url} target="_blank" rel="noopener noreferrer">
@@ -283,7 +371,8 @@ export default function ManagePublicServicesPage() {
               {(!services || services.length === 0) && (
                 <div className="col-span-full text-center py-12 text-muted-foreground border-2 border-dashed rounded-lg">
                   <Globe className="mx-auto h-12 w-12 opacity-20 mb-4" />
-                  <p>No external portals have been configured yet.</p>
+                  <p>No services configured</p>
+                  <p className="text-xs mt-1">Click "Add New Portal" to get started.</p>
                 </div>
               )}
             </div>
