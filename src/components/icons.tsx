@@ -1,5 +1,9 @@
 import { SVGProps } from "react";
 
+/**
+ * Modern, minimal logo for CityZen Reporter.
+ * Concept: City + Shield representing trust, safety, and urban infrastructure.
+ */
 export const Logo = (props: SVGProps<SVGSVGElement>) => (
   <svg
     xmlns="http://www.w3.org/2000/svg"
@@ -11,14 +15,16 @@ export const Logo = (props: SVGProps<SVGSVGElement>) => (
     strokeLinejoin="round"
     {...props}
   >
-    <path d="M8.3 10s.6-2.9 2.7-5.3C13.8 2.3 16 2 16 2" />
-    <path d="M16 8h2a2 2 0 0 1 2 2v2" />
-    <path d="M2 16a2 2 0 0 0 2 2h2" />
-    <path d="M22 16a2 2 0 0 1-2-2v-2" />
-    <path d="M16 22h-2a2 2 0 0 1-2-2v-2" />
-    <path d="M2 8a2 2 0 0 1 2-2h2" />
-    <path d="M12.5 7.1c-2.5 1.4-3.5 4.1-3.5 6.9" />
-    <path d="M14.5 16.9c-2.5-1.4-3.5-4.1-3.5-6.9" />
+    {/* The Shield Outline */}
+    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+    
+    {/* Minimal Skyline centered inside - 3 geometric buildings */}
+    <path d="M8 17v-4h2.5v4" fill="currentColor" stroke="none" />
+    <path d="M11 17v-8h2v8" fill="currentColor" stroke="none" />
+    <path d="M13.5 17v-5h2.5v5" fill="currentColor" stroke="none" />
+    
+    {/* Subtle dot representing the location/map marker hint */}
+    <circle cx="12" cy="6" r="1.2" fill="currentColor" stroke="none" />
   </svg>
 );
 
