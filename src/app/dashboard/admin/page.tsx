@@ -29,10 +29,11 @@ import {
   CheckCircle2, 
   AlertTriangle, 
   Activity,
-  BarChart3
+  BarChart3,
+  TimerOff
 } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from "@/firebase"
-import { collectionGroup, query, where, doc, updateDoc, serverTimestamp } from "firebase/firestore"
+import { collectionGroup, query, where, doc, updateDoc } from "firebase/firestore"
 import {
   Select,
   SelectContent,
@@ -52,6 +53,7 @@ import {
 import { useToast } from "@/hooks/use-toast"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts"
+import { cn } from "@/lib/utils"
 
 const chartConfig = {
   issues: {
@@ -87,20 +89,20 @@ export default function AdminDashboardPage() {
 
   const { data: issues, isLoading: isIssuesLoading } = useCollection(issuesQuery);
 
-  const handleStatusChange = (userId: string, reportId: string, newStatus: string) => {
+  const handleUpdate = (userId: string, reportId: string, updates: any) => {
     if (!firestore) return;
     const reportDocRef = doc(firestore, 'users', userId, 'issueReports', reportId);
     const now = new Date().toISOString();
     const updateData = {
-        status: newStatus,
+        ...updates,
         updatedAt: now
     };
     
     updateDoc(reportDocRef, updateData)
         .then(() => {
             toast({
-                title: "Status Updated",
-                description: `Issue status changed to ${newStatus} at ${new Date(now).toLocaleTimeString()}.`,
+                title: "Report Updated",
+                description: `Changes saved successfully at ${new Date(now).toLocaleTimeString()}.`,
             });
         })
         .catch(async (error) => {
@@ -110,6 +112,14 @@ export default function AdminDashboardPage() {
                 requestResourceData: updateData
             }));
         });
+  };
+
+  const isAging = (createdAt: string, status: string) => {
+    if (status === 'Resolved') return false;
+    const createdDate = new Date(createdAt);
+    const threeDaysAgo = new Date();
+    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
+    return createdDate < threeDaysAgo;
   };
 
   if (isUserLoading) {
@@ -139,7 +149,14 @@ export default function AdminDashboardPage() {
   const allIssues = issues || [];
   const filteredIssues = allIssues
     .filter(i => deptFilter === 'all' || i.departmentId === deptFilter)
-    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    .sort((a, b) => {
+      // Prioritize aging issues first, then by date
+      const agingA = isAging(a.createdAt, a.status);
+      const agingB = isAging(b.createdAt, b.status);
+      if (agingA && !agingB) return -1;
+      if (!agingA && agingB) return 1;
+      return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+    });
 
   // Analytics Calculation
   const stats = {
@@ -147,6 +164,7 @@ export default function AdminDashboardPage() {
     pending: allIssues.filter(i => i.status === 'Pending').length,
     inProgress: allIssues.filter(i => i.status === 'In-progress').length,
     resolved: allIssues.filter(i => i.status === 'Resolved').length,
+    aging: allIssues.filter(i => isAging(i.createdAt, i.status)).length,
   };
 
   const deptStats = allIssues.reduce((acc: Record<string, number>, curr) => {
@@ -166,45 +184,50 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Total Reports</CardTitle>
+            <CardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Total Reports</CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold">{stats.total}</div>
-            <p className="text-xs text-muted-foreground">Across all departments</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Active (Pending)</CardTitle>
+            <CardTitle className="text-xs font-bold uppercase tracking-wider text-amber-600">Active (Pending)</CardTitle>
             <AlertTriangle className="h-4 w-4 text-amber-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-amber-600">{stats.pending}</div>
-            <p className="text-xs text-muted-foreground">Awaiting initial action</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">In Progress</CardTitle>
+            <CardTitle className="text-xs font-bold uppercase tracking-wider text-blue-600">In Progress</CardTitle>
             <Clock className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-blue-600">{stats.inProgress}</div>
-            <p className="text-xs text-muted-foreground">Currently being resolved</p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-sm font-medium">Solved</CardTitle>
+            <CardTitle className="text-xs font-bold uppercase tracking-wider text-green-600">Solved</CardTitle>
             <CheckCircle2 className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
             <div className="text-2xl font-bold text-green-600">{stats.resolved}</div>
-            <p className="text-xs text-muted-foreground">Successfully closed</p>
+          </CardContent>
+        </Card>
+        <Card className="bg-destructive/5 border-destructive/20">
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-xs font-bold uppercase tracking-wider text-destructive">Delayed (>3 Days)</CardTitle>
+            <TimerOff className="h-4 w-4 text-destructive" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-destructive">{stats.aging}</div>
           </CardContent>
         </Card>
       </div>
@@ -274,6 +297,16 @@ export default function AdminDashboardPage() {
                 <span className="text-xs text-muted-foreground mb-1">Solved to date</span>
               </div>
             </div>
+            {stats.aging > 0 && (
+              <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg animate-pulse">
+                <p className="text-xs font-bold text-destructive flex items-center gap-1 uppercase">
+                  <AlertCircle className="h-3 w-3" /> Urgent Attention Needed
+                </p>
+                <p className="text-sm text-destructive/80 mt-1">
+                  {stats.aging} complaints are overdue for resolution.
+                </p>
+              </div>
+            )}
           </CardContent>
         </Card>
       </div>
@@ -324,17 +357,28 @@ export default function AdminDashboardPage() {
                 <TableRow>
                     <TableHead>Reported</TableHead>
                     <TableHead>Category</TableHead>
-                    <TableHead>Department (AI)</TableHead>
+                    <TableHead>Department</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Priority</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
                 </TableHeader>
                 <TableBody>
-                {filteredIssues.map((issue) => (
-                    <TableRow key={issue.id}>
-                    <TableCell className="text-[10px] text-muted-foreground">
-                        {new Date(issue.createdAt).toLocaleDateString()}
+                {filteredIssues.map((issue) => {
+                    const aging = isAging(issue.createdAt, issue.status);
+                    return (
+                    <TableRow key={issue.id} className={cn(aging && "bg-destructive/5 hover:bg-destructive/10")}>
+                    <TableCell>
+                        <div className="flex flex-col">
+                            <span className="text-[10px] text-muted-foreground">
+                                {new Date(issue.createdAt).toLocaleDateString()}
+                            </span>
+                            {aging && (
+                                <Badge variant="destructive" className="h-4 px-1 text-[8px] w-fit mt-1 gap-1">
+                                    <TimerOff className="h-2 w-2" /> DELAYED
+                                </Badge>
+                            )}
+                        </div>
                     </TableCell>
                     <TableCell className="font-medium text-xs">{issue.category}</TableCell>
                     <TableCell>
@@ -345,7 +389,7 @@ export default function AdminDashboardPage() {
                     <TableCell>
                         <Select
                             defaultValue={issue.status}
-                            onValueChange={(v) => handleStatusChange(issue.userId, issue.id, v)}
+                            onValueChange={(v) => handleUpdate(issue.userId, issue.id, { status: v })}
                         >
                             <SelectTrigger className="w-[120px] h-8 text-xs">
                                 <SelectValue />
@@ -358,15 +402,23 @@ export default function AdminDashboardPage() {
                         </Select>
                     </TableCell>
                     <TableCell>
-                        <Badge
-                        variant={
-                            issue.priority === 'High' ? 'destructive' :
-                            issue.priority === 'Medium' ? 'secondary' : 'outline'
-                        }
-                        className="text-[10px] py-0 h-5"
+                        <Select
+                            defaultValue={issue.priority}
+                            onValueChange={(v) => handleUpdate(issue.userId, issue.id, { priority: v })}
                         >
-                        {issue.priority}
-                        </Badge>
+                            <SelectTrigger className={cn(
+                                "w-[100px] h-8 text-xs font-bold",
+                                issue.priority === 'High' ? 'text-destructive' :
+                                issue.priority === 'Medium' ? 'text-blue-600' : 'text-muted-foreground'
+                            )}>
+                                <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                                <SelectItem value="High">High</SelectItem>
+                                <SelectItem value="Medium">Medium</SelectItem>
+                                <SelectItem value="Low">Low</SelectItem>
+                            </SelectContent>
+                        </Select>
                     </TableCell>
                     <TableCell className="text-right">
                         <Dialog>
@@ -428,7 +480,7 @@ export default function AdminDashboardPage() {
                         </Dialog>
                     </TableCell>
                     </TableRow>
-                ))}
+                )})}
                 </TableBody>
             </Table>
           )}
