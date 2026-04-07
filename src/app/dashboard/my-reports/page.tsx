@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Card,
@@ -15,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { FileText, Loader2 } from "lucide-react"
+import { FileText, Loader2, Clock } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
 import { collection } from "firebase/firestore"
 
@@ -37,7 +38,7 @@ export default function MyReportsPage() {
           My Reported Issues
         </CardTitle>
         <CardDescription>
-          A complete history of all civic issues you have submitted.
+          A complete history of all civic issues you have submitted and their current resolution status.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -53,19 +54,20 @@ export default function MyReportsPage() {
             <Table>
             <TableHeader>
                 <TableRow>
-                <TableHead>Date</TableHead>
+                <TableHead>Date Reported</TableHead>
                 <TableHead>Category</TableHead>
                 <TableHead>Location</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Status Updated On</TableHead>
                 </TableRow>
             </TableHeader>
             <TableBody>
                 {reports.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).map((report) => (
                 <TableRow key={report.id}>
-                    <TableCell className="font-medium">
+                    <TableCell className="text-xs">
                         {new Date(report.createdAt).toLocaleDateString()}
                     </TableCell>
-                    <TableCell>{report.category}</TableCell>
+                    <TableCell className="font-medium">{report.category}</TableCell>
                     <TableCell className="max-w-[200px] truncate">{report.location}</TableCell>
                     <TableCell>
                     <Badge
@@ -80,6 +82,10 @@ export default function MyReportsPage() {
                     >
                         {report.status}
                     </Badge>
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground italic flex items-center gap-1 h-full py-4">
+                        <Clock className="h-3 w-3" />
+                        {report.updatedAt ? new Date(report.updatedAt).toLocaleString() : 'N/A'}
                     </TableCell>
                 </TableRow>
                 ))}

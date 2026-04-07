@@ -16,7 +16,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Shield, Loader2, Filter, MapPin, Eye, Lock, AlertCircle } from "lucide-react"
+import { Shield, Loader2, Filter, MapPin, Eye, Lock, AlertCircle, Clock } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase, useDoc } from "@/firebase"
 import { collectionGroup, query, where, doc, updateDoc } from "firebase/firestore"
 import {
@@ -180,10 +180,11 @@ export default function AdminDashboardPage() {
             <Table>
                 <TableHeader>
                 <TableRow>
-                    <TableHead>Date</TableHead>
+                    <TableHead>Reported</TableHead>
                     <TableHead>Category</TableHead>
                     <TableHead>Location</TableHead>
                     <TableHead>Status</TableHead>
+                    <TableHead>Last Update</TableHead>
                     <TableHead>Priority</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
@@ -191,7 +192,7 @@ export default function AdminDashboardPage() {
                 <TableBody>
                 {sortedIssues.map((issue) => (
                     <TableRow key={issue.id}>
-                    <TableCell className="text-xs text-muted-foreground">
+                    <TableCell className="text-[10px] text-muted-foreground">
                         {new Date(issue.createdAt).toLocaleDateString()}
                     </TableCell>
                     <TableCell className="font-medium">{issue.category}</TableCell>
@@ -214,6 +215,9 @@ export default function AdminDashboardPage() {
                             </SelectContent>
                         </Select>
                     </TableCell>
+                    <TableCell className="text-[10px] text-muted-foreground italic">
+                        {issue.updatedAt ? new Date(issue.updatedAt).toLocaleString() : 'N/A'}
+                    </TableCell>
                     <TableCell>
                         <Badge
                         variant={
@@ -235,8 +239,14 @@ export default function AdminDashboardPage() {
                             <DialogContent className="max-w-2xl">
                                 <DialogHeader>
                                     <DialogTitle>{issue.category} - {issue.id}</DialogTitle>
-                                    <DialogDescription>
-                                        Reported on {new Date(issue.createdAt).toLocaleString()}
+                                    <DialogDescription className="flex flex-col gap-1">
+                                        <span>Reported on {new Date(issue.createdAt).toLocaleString()}</span>
+                                        {issue.updatedAt && (
+                                            <span className="text-xs text-primary font-medium italic flex items-center gap-1">
+                                                <Clock className="h-3 w-3" />
+                                                Status updated on {new Date(issue.updatedAt).toLocaleString()}
+                                            </span>
+                                        )}
                                     </DialogDescription>
                                 </DialogHeader>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
