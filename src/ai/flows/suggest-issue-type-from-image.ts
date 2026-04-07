@@ -42,7 +42,7 @@ const prompt = ai.definePrompt({
 
   Analyze the image and provide the most likely issue type.
 
-  Image: {{media url=photoDataUri}}`,
+  {{#if photoDataUri}}Image: {{media url=photoDataUri}}{{/if}}`,
 });
 
 const suggestIssueTypeFromImageFlow = ai.defineFlow(

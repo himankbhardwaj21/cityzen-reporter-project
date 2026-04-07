@@ -14,6 +14,7 @@ import {z} from 'genkit';
 const PredictIssueSeverityInputSchema = z.object({
   photoDataUri: z
     .string()
+    .optional()
     .describe(
       "A photo of the issue, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
@@ -46,7 +47,7 @@ const prompt = ai.definePrompt({
   Analyze the following information to determine the issue's severity (high, medium, or low) and provide a brief explanation for your assessment. Think step by step and explain your reasoning before the final answer.
 
   Description: {{{description}}}
-  Image: {{media url=photoDataUri}}
+  {{#if photoDataUri}}Image: {{media url=photoDataUri}}{{/if}}
 
   Output:
   {

@@ -122,9 +122,9 @@ export default function ReportIssuePage() {
           description: data.description 
         });
 
-        // AI predicts severity
+        // AI predicts severity - ensuring we only pass image if it exists
         const { severity } = await predictIssueSeverity({ 
-          photoDataUri: data.image || '', 
+          photoDataUri: data.image || undefined, 
           description: data.description 
         });
         
@@ -145,7 +145,7 @@ export default function ReportIssuePage() {
         };
 
         const reportDocRef = doc(firestore, 'users', user.uid, 'issueReports', reportId);
-        const userDocRef = doc(firestore, 'users', user.uid);
+        const userRef = doc(firestore, 'users', user.uid);
 
         setDoc(reportDocRef, reportData).catch(async (err) => {
             errorEmitter.emit('permission-error', new FirestorePermissionError({
@@ -155,9 +155,10 @@ export default function ReportIssuePage() {
             }));
         });
 
-        setDoc(userDocRef, { rewardPoints: increment(10) }, { merge: true }).catch(async (err) => {
+        // Award reward points for the report
+        setDoc(userRef, { rewardPoints: increment(10) }, { merge: true }).catch(async (err) => {
              errorEmitter.emit('permission-error', new FirestorePermissionError({
-                path: userDocRef.path,
+                path: userRef.path,
                 operation: 'update',
                 requestResourceData: { rewardPoints: 10 }
             }));
