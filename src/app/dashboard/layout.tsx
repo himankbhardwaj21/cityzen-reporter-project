@@ -8,14 +8,24 @@ import { UserNav } from '@/components/user-nav';
 import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { PlusCircle, Loader2 } from 'lucide-react';
-import { useUser } from '@/firebase';
+import { useUser, useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { Logo } from '@/components/icons';
 import { ThemeToggle } from '@/components/theme-toggle';
+import { doc } from 'firebase/firestore';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
+  const { firestore } = useFirebase();
   const router = useRouter();
   const pathname = usePathname();
+
+  // Fetch user profile to check role
+  const userDocRef = useMemoFirebase(() => {
+    if (!firestore || !user) return null;
+    return doc(firestore, 'users', user.uid);
+  }, [firestore, user]);
+
+  const { data: userData, isLoading: isProfileLoading } = useDoc(userDocRef);
 
   useEffect(() => {
     if (!isUserLoading && !user) {
@@ -27,13 +37,15 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   const currentPage = allMenuItems.find((item) => item.href === pathname);
   const pageTitle = currentPage ? currentPage.label : 'Dashboard';
 
-  if (isUserLoading || !user) {
+  if (isUserLoading || isProfileLoading || !user) {
     return (
       <div className="flex h-screen w-full items-center justify-center">
         <Loader2 className="h-8 w-8 animate-spin" />
       </div>
     );
   }
+
+  const isAdmin = userData?.role === 'admin';
   
   return (
     <SidebarProvider>
@@ -49,12 +61,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                     </div>
                 </div>
                 <div className="flex items-center gap-2 ml-auto">
-                    <Button asChild size="sm" className="gap-2 hidden sm:flex">
-                        <Link href="/dashboard/report-issue">
-                            <PlusCircle className="h-4 w-4" />
-                            Report New Issue
-                        </Link>
-                    </Button>
+                    {!isAdmin && (
+                      <Button asChild size="sm" className="gap-2 hidden sm:flex">
+                          <Link href="/dashboard/report-issue">
+                              <PlusCircle className="h-4 w-4" />
+                              Report New Issue
+                          </Link>
+                      </Button>
+                    )}
                     <ThemeToggle />
                     <UserNav user={user} />
                 </div>
