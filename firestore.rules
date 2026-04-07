@@ -31,11 +31,13 @@ service cloud.firestore {
     }
 
     // Collection Group rules for Map View and Admin oversight
-    // Deployment trigger: 2024-05-20T10:00:00Z
+    // Explicitly allow list/get for the collectionGroup query
+    // Deployment trigger: 2024-05-24T12:00:00Z
     match /{path=**}/issueReports/{issueReportId} {
-      // Citizens need to list reports for Map View density bubbles
+      // Citizens need to list reports for Map View hotspots
       // Admins need to list/get all reports for management
       allow list, get: if request.auth != null;
+      
       // Only admins can update status via the dashboard
       allow update: if isAdmin();
     }
