@@ -1,3 +1,4 @@
+
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -10,14 +11,16 @@ import { Badge } from "@/components/ui/badge";
 
 const healthFeatures = [
   {
-    title: "Real-time Hospital Bed Availability",
-    description: "Check bed availability in government hospitals near you in real-time.",
-    icon: Bed,
+    title: "Ayushman Bharat Digital Mission",
+    description: "Access your digital health records and unified health interface.",
+    icon: HeartPulse,
+    url: "https://abdm.gov.in/"
   },
   {
-    title: "Digital Queue & Appointment Booking",
-    description: "Book appointments and manage your queue position digitally.",
+    title: "E-Sanjeevani Telemedicine",
+    description: "Consult with doctors online for free through the national portal.",
     icon: CalendarPlus,
+    url: "https://esanjeevani.in/"
   },
 ];
 
@@ -90,8 +93,10 @@ export default function HealthPage() {
                       <span>{hospital.phone}</span>
                     </div>
                     <div className="pt-2">
-                      <Button variant="outline" size="sm" className="w-full">
-                        View Details
+                      <Button variant="outline" size="sm" className="w-full" asChild>
+                        <a href="https://www.mohfw.gov.in/" target="_blank" rel="noopener noreferrer">
+                          Official Website
+                        </a>
                       </Button>
                     </div>
                   </CardContent>
@@ -104,8 +109,13 @@ export default function HealthPage() {
                 <Info className="h-12 w-12 text-muted-foreground opacity-20 mb-4" />
                 <p className="text-muted-foreground font-medium">Limited Data for this Location</p>
                 <p className="text-xs text-muted-foreground mt-1 max-w-[250px]">
-                  We are currently integrating more local hospitals for {userData?.city}. Please check back soon or consult the state helpline.
+                  We are currently integrating more local hospitals for {userData?.city}. Please use the Ministry of Health portal.
                 </p>
+                <Button variant="outline" className="mt-4" asChild>
+                  <a href="https://www.mohfw.gov.in/" target="_blank" rel="noopener noreferrer">
+                    Visit Ministry Portal
+                  </a>
+                </Button>
               </CardContent>
             </Card>
           )}
@@ -113,7 +123,7 @@ export default function HealthPage() {
 
         <div className="space-y-6">
           <h3 className="text-lg font-semibold flex items-center gap-2">
-             Digital Features
+             Digital Health
           </h3>
           <div className="space-y-4">
             {healthFeatures.map((feature) => (
@@ -128,7 +138,11 @@ export default function HealthPage() {
                 </CardHeader>
                 <CardContent className="px-4 pb-4">
                   <p className="text-xs text-muted-foreground mb-3">{feature.description}</p>
-                  <Button size="sm" className="w-full">Launch Service</Button>
+                  <Button size="sm" className="w-full" asChild>
+                    <a href={feature.url} target="_blank" rel="noopener noreferrer">
+                      Launch Service
+                    </a>
+                  </Button>
                 </CardContent>
               </Card>
             ))}

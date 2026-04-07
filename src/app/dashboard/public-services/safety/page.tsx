@@ -74,8 +74,14 @@ export default function SafetyPage() {
                 ))
             ) : (
                 <Card className="border-dashed">
-                    <CardContent className="py-12 text-center text-muted-foreground">
-                        No specific safety data for this location.
+                    <CardContent className="py-12 text-center text-muted-foreground flex flex-col items-center">
+                        <Info className="h-8 w-8 opacity-20 mb-2" />
+                        <p>No specific local safety data for this location.</p>
+                        <Button variant="outline" className="mt-4" asChild>
+                          <a href="https://112.gov.in/" target="_blank" rel="noopener noreferrer">
+                            Visit National Safety Portal
+                          </a>
+                        </Button>
                     </CardContent>
                 </Card>
             )}
@@ -106,8 +112,10 @@ export default function SafetyPage() {
                             <p className="text-xl font-bold">1091</p>
                         </div>
                     </div>
-                    <Button className="w-full" variant="destructive">
-                        SOS - ALERT AUTHORITIES
+                    <Button className="w-full" variant="destructive" asChild>
+                        <a href="https://112.gov.in/" target="_blank" rel="noopener noreferrer">
+                          SOS - ALERT AUTHORITIES (112.gov.in)
+                        </a>
                     </Button>
                 </CardContent>
             </Card>

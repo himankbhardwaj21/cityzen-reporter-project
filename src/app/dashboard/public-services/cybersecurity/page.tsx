@@ -75,8 +75,10 @@ export default function CybersecurityPage() {
                     <span>{office.phone}</span>
                   </div>
                 </div>
-                <Button variant="destructive" size="sm" className="w-full">
-                  Report Incident
+                <Button variant="destructive" size="sm" className="w-full" asChild>
+                  <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">
+                    Report Incident
+                  </a>
                 </Button>
               </CardContent>
             </Card>
@@ -85,11 +87,16 @@ export default function CybersecurityPage() {
           <Card className="col-span-full border-dashed">
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
               <Info className="h-12 w-12 text-muted-foreground opacity-20 mb-4" />
-              <p className="text-muted-foreground font-medium">Default to Central Helpline</p>
+              <p className="text-muted-foreground font-medium">Official Portal Ready</p>
               <p className="text-xs text-muted-foreground mt-1 max-w-[250px] mb-4">
-                No specific local cell found for {userData?.city}. Please use the National Cyber Crime Helpline.
+                No specific local cell found for {userData?.city}. Please use the National Cyber Crime Reporting Portal.
               </p>
-              <div className="p-4 bg-muted rounded-lg">
+              <Button variant="destructive" asChild>
+                <a href="https://cybercrime.gov.in/" target="_blank" rel="noopener noreferrer">
+                  Access National Portal
+                </a>
+              </Button>
+              <div className="mt-6 p-4 bg-muted rounded-lg">
                 <p className="text-lg font-bold">1930</p>
                 <p className="text-[10px] uppercase">National Helpline</p>
               </div>

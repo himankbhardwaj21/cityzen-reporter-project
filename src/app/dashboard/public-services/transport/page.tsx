@@ -72,8 +72,16 @@ export default function TransportPage() {
                     </div>
                 </div>
                 <div className="flex gap-2">
-                    <Button variant="outline" size="sm" className="flex-1">Schedule</Button>
-                    <Button size="sm" className="flex-1">Live Status</Button>
+                    <Button variant="outline" size="sm" className="flex-1" asChild>
+                      <a href="https://www.irctc.co.in/" target="_blank" rel="noopener noreferrer">
+                        Schedule
+                      </a>
+                    </Button>
+                    <Button size="sm" className="flex-1" asChild>
+                      <a href="https://mparivahan.gov.in/" target="_blank" rel="noopener noreferrer">
+                        Vehicle Portal
+                      </a>
+                    </Button>
                 </div>
               </CardContent>
             </Card>
@@ -83,6 +91,11 @@ export default function TransportPage() {
             <CardContent className="flex flex-col items-center justify-center py-12 text-center">
               <Info className="h-12 w-12 text-muted-foreground opacity-20 mb-4" />
               <p className="text-muted-foreground">No specific transport data found for your city.</p>
+              <Button className="mt-4" asChild>
+                <a href="https://mparivahan.gov.in/" target="_blank" rel="noopener noreferrer">
+                  Access mParivahan Portal
+                </a>
+              </Button>
             </CardContent>
           </Card>
         )}
