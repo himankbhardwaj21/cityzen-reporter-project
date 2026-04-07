@@ -1,4 +1,5 @@
 'use client';
+import { useMemo } from 'react';
 import {
   Card,
   CardContent,
@@ -20,6 +21,7 @@ import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/
 import { Bar, BarChart, CartesianGrid, XAxis, ResponsiveContainer } from "recharts";
 import { useCollection, useDoc, useFirebase, useMemoFirebase } from "@/firebase";
 import { collection, doc } from "firebase/firestore";
+import { format, subMonths } from "date-fns";
 
 const chartConfig = {
     issues: {
@@ -50,14 +52,34 @@ export default function DashboardPage() {
     points: userData?.rewardPoints || 0
   };
 
-  const chartData = [
-    { month: "Jan", issues: 4 },
-    { month: "Feb", issues: 7 },
-    { month: "Mar", issues: 5 },
-    { month: "Apr", issues: 8 },
-    { month: "May", issues: 12 },
-    { month: "Jun", issues: stats.total },
-  ];
+  // Generate dynamic chart data based on the last 6 months of reports
+  const chartData = useMemo(() => {
+    if (!reports) return [];
+    
+    // Create an array for the last 6 months
+    const months = Array.from({ length: 6 }, (_, i) => {
+      const date = subMonths(new Date(), 5 - i);
+      return {
+        month: format(date, 'MMM'),
+        monthKey: format(date, 'yyyy-MM'),
+        issues: 0
+      };
+    });
+
+    // Populate issue counts
+    reports.forEach(report => {
+      if (report.createdAt) {
+        const reportDate = new Date(report.createdAt);
+        const reportMonthKey = format(reportDate, 'yyyy-MM');
+        const monthEntry = months.find(m => m.monthKey === reportMonthKey);
+        if (monthEntry) {
+          monthEntry.issues += 1;
+        }
+      }
+    });
+
+    return months;
+  }, [reports]);
 
   return (
     <div className="space-y-6">
@@ -115,7 +137,6 @@ export default function DashboardPage() {
                                 tickLine={false}
                                 tickMargin={10}
                                 axisLine={false}
-                                tickFormatter={(value) => value.slice(0, 3)}
                             />
                             <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
                             <Bar dataKey="issues" fill="var(--color-issues)" radius={8} />
@@ -146,7 +167,7 @@ export default function DashboardPage() {
                                 {reports.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 5).map(report => (
                                     <TableRow key={report.id}>
                                         <TableCell>
-                                            <div className="font-medium">{report.category}</div>
+                                            <div className="font-medium capitalize">{report.category}</div>
                                             <div className="text-xs text-muted-foreground">{new Date(report.createdAt).toLocaleDateString()}</div>
                                         </TableCell>
                                         <TableCell>
