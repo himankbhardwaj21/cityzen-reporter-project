@@ -15,6 +15,7 @@ import { useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
 import { getStateLabel, getCityLabel } from '@/lib/locations';
+import { cn } from '@/lib/utils';
 
 export default function ProfilePage() {
   const { firestore, user } = useFirebase();
@@ -39,6 +40,8 @@ export default function ProfilePage() {
     );
   }
 
+  const isAdmin = userData?.role === 'admin';
+
   return (
     <div className="max-w-4xl mx-auto space-y-6">
       <Card>
@@ -62,7 +65,7 @@ export default function ProfilePage() {
           </div>
         </CardHeader>
         <CardContent className="pt-8">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className={cn("grid grid-cols-1 gap-8", !isAdmin && "md:grid-cols-2")}>
             <div className="space-y-4">
               <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
                 <User className="h-4 w-4" /> Personal Details
@@ -83,31 +86,33 @@ export default function ProfilePage() {
               </div>
             </div>
 
-            <div className="space-y-4">
-              <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
-                <Award className="h-4 w-4" /> Platform Achievements
-              </h3>
-              <div className="p-4 bg-muted rounded-lg border border-border/50">
-                <div className="flex justify-between items-center mb-2">
-                  <span className="text-sm font-medium">Reward Points</span>
-                  <span className="text-xl font-bold text-primary">{userData?.rewardPoints || 0}</span>
+            {!isAdmin && (
+              <div className="space-y-4">
+                <h3 className="text-sm font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-2">
+                  <Award className="h-4 w-4" /> Platform Achievements
+                </h3>
+                <div className="p-4 bg-muted rounded-lg border border-border/50">
+                  <div className="flex justify-between items-center mb-2">
+                    <span className="text-sm font-medium">Reward Points</span>
+                    <span className="text-xl font-bold text-primary">{userData?.rewardPoints || 0}</span>
+                  </div>
+                  <div className="w-full bg-background rounded-full h-2 mb-2">
+                    <div 
+                      className="bg-primary h-2 rounded-full transition-all" 
+                      style={{ width: `${Math.min(((userData?.rewardPoints || 0) / 1000) * 100, 100)}%` }} 
+                    />
+                  </div>
+                  <p className="text-[10px] text-muted-foreground text-right">
+                    {userData?.rewardPoints || 0} / 1000 pts to next rank
+                  </p>
                 </div>
-                <div className="w-full bg-background rounded-full h-2 mb-2">
-                  <div 
-                    className="bg-primary h-2 rounded-full transition-all" 
-                    style={{ width: `${Math.min(((userData?.rewardPoints || 0) / 1000) * 100, 100)}%` }} 
-                  />
+                <div className="flex flex-wrap gap-2">
+                  <Badge variant="outline" className="bg-background">Bronze Reporter</Badge>
+                  {(userData?.rewardPoints || 0) > 100 && <Badge variant="outline" className="bg-background">Community Helper</Badge>}
+                  {(userData?.rewardPoints || 0) > 500 && <Badge variant="outline" className="bg-background">Civic Hero</Badge>}
                 </div>
-                <p className="text-[10px] text-muted-foreground text-right">
-                  {userData?.rewardPoints || 0} / 1000 pts to next rank
-                </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="outline" className="bg-background">Bronze Reporter</Badge>
-                {userData?.rewardPoints > 100 && <Badge variant="outline" className="bg-background">Community Helper</Badge>}
-                {userData?.rewardPoints > 500 && <Badge variant="outline" className="bg-background">Civic Hero</Badge>}
-              </div>
-            </div>
+            )}
           </div>
         </CardContent>
       </Card>
