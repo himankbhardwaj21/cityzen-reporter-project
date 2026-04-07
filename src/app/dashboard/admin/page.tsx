@@ -1,3 +1,4 @@
+
 'use client';
 import { useState } from 'react';
 import {
@@ -14,7 +15,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/components/ui/table"
+} from "@/table"
 import { Badge } from "@/components/ui/badge"
 import { 
   Shield, 
@@ -54,6 +55,7 @@ import { useToast } from "@/hooks/use-toast"
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
 import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts"
 import { cn } from "@/lib/utils"
+import { getStateLabel, getCityLabel } from "@/lib/locations"
 
 const chartConfig = {
   issues: {
@@ -321,7 +323,7 @@ export default function AdminDashboardPage() {
                     Issue Triage Center
                 </CardTitle>
                 <CardDescription>
-                    Managing reports for <strong>{userData.city}, {userData.state}</strong>.
+                    Managing reports for <strong>{getCityLabel(userData.state, userData.city)}, {getStateLabel(userData.state)}</strong>.
                 </CardDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -460,7 +462,7 @@ export default function AdminDashboardPage() {
                                             </div>
                                             <div>
                                                 <h4 className="text-sm font-semibold mb-1">Jurisdiction</h4>
-                                                <p className="text-xs text-muted-foreground">{issue.city}, {issue.state}</p>
+                                                <p className="text-xs text-muted-foreground">{getCityLabel(issue.state, issue.city)}, {getStateLabel(issue.state)}</p>
                                             </div>
                                         </div>
                                     </div>

@@ -14,7 +14,7 @@ import { User, Mail, MapPin, Calendar, Award, Shield } from 'lucide-react';
 import { useFirebase, useDoc, useMemoFirebase } from '@/firebase';
 import { doc } from 'firebase/firestore';
 import { Loader2 } from 'lucide-react';
-import { states } from '@/lib/locations';
+import { getStateLabel, getCityLabel } from '@/lib/locations';
 
 export default function ProfilePage() {
   const { firestore, user } = useFirebase();
@@ -29,10 +29,6 @@ export default function ProfilePage() {
   const getInitials = (name: string | null) => {
     if (!name) return 'U';
     return name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
-  };
-
-  const getStateLabel = (stateValue: string) => {
-    return states.find(s => s.value === stateValue)?.label || stateValue;
   };
 
   if (isLoading) {
@@ -78,7 +74,7 @@ export default function ProfilePage() {
                 </div>
                 <div className="flex items-center gap-3 text-sm">
                   <MapPin className="h-4 w-4 text-muted-foreground" />
-                  <span className="font-medium">Location:</span> {userData?.city}, {getStateLabel(userData?.state || '')}
+                  <span className="font-medium">Location:</span> {getCityLabel(userData?.state, userData?.city)}, {getStateLabel(userData?.state)}
                 </div>
                 <div className="flex items-center gap-3 text-sm">
                   <Calendar className="h-4 w-4 text-muted-foreground" />

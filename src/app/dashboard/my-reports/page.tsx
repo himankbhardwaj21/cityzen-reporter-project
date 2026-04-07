@@ -37,6 +37,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
+import { getStateLabel, getCityLabel } from "@/lib/locations"
 
 export default function MyReportsPage() {
   const { firestore, user } = useFirebase();
@@ -156,7 +157,7 @@ export default function MyReportsPage() {
                                             <p className="text-sm text-muted-foreground">
                                               {report.location}
                                               <br />
-                                              <span className="text-xs opacity-70">{report.city}, {report.state}</span>
+                                              <span className="text-xs opacity-70">{getCityLabel(report.state, report.city)}, {getStateLabel(report.state)}</span>
                                             </p>
                                         </div>
                                         <div className="flex gap-4">

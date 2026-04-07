@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -31,6 +32,7 @@ import { suggestDepartmentForIssue } from '@/ai/flows/suggest-department-for-iss
 import { useFirestore, useUser, errorEmitter, FirestorePermissionError, useDoc, useMemoFirebase } from '@/firebase';
 import { doc, setDoc, increment } from 'firebase/firestore';
 import { useRouter } from 'next/navigation';
+import { getStateLabel, getCityLabel } from '@/lib/locations';
 
 const issueSchema = z.object({
   category: z.string().min(1, { message: 'Please select a category.' }),
@@ -184,7 +186,7 @@ export default function ReportIssuePage() {
       <CardHeader>
         <CardTitle>Report a New Issue</CardTitle>
         <CardDescription>
-          Reporting for <strong>{userData?.city || '...'}, {userData?.state || '...'}</strong>. AI will triage your report automatically.
+          Reporting for <strong>{getCityLabel(userData?.state, userData?.city)}, {getStateLabel(userData?.state)}</strong>. AI will triage your report automatically.
         </CardDescription>
       </CardHeader>
       <CardContent>

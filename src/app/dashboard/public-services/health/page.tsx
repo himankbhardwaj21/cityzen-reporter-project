@@ -8,6 +8,7 @@ import { useFirebase, useDoc, useMemoFirebase, useCollection } from "@/firebase"
 import { doc, collection, query, where } from "firebase/firestore";
 import { getLocalizedServices } from "@/lib/public-services-data";
 import { Badge } from "@/components/ui/badge";
+import { getStateLabel, getCityLabel } from "@/lib/locations";
 
 const healthFeatures = [
   {
@@ -64,12 +65,12 @@ export default function HealthPage() {
                 Health Services & Hospitals
               </CardTitle>
               <CardDescription>
-                Local healthcare infrastructure for <strong>{userData?.city || 'Your Area'}</strong>.
+                Local healthcare infrastructure for <strong>{getCityLabel(userData?.state, userData?.city)}</strong>.
               </CardDescription>
             </div>
             {userData && (
-              <Badge variant="outline" className="capitalize">
-                {userData.city}, {userData.state}
+              <Badge variant="outline">
+                {getCityLabel(userData.state, userData.city)}, {getStateLabel(userData.state)}
               </Badge>
             )}
           </div>
@@ -116,7 +117,7 @@ export default function HealthPage() {
                 <Info className="h-12 w-12 text-muted-foreground opacity-20 mb-4" />
                 <p className="text-muted-foreground font-medium">Limited Data for this Location</p>
                 <p className="text-xs text-muted-foreground mt-1 max-w-[250px]">
-                  We are currently integrating more local hospitals for {userData?.city}. Please use the Ministry of Health portal.
+                  We are currently integrating more local hospitals for {getCityLabel(userData?.state, userData?.city)}. Please use the Ministry of Health portal.
                 </p>
                 <Button variant="outline" className="mt-4" asChild>
                   <a href="https://www.mohfw.gov.in/" target="_blank" rel="noopener noreferrer">

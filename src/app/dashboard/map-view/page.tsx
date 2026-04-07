@@ -9,7 +9,7 @@ import { Map, Marker } from "pigeon-maps";
 import { useToast } from "@/hooks/use-toast";
 import { useCollection, useFirebase, useMemoFirebase, useDoc } from "@/firebase";
 import { collectionGroup, query, doc } from "firebase/firestore";
-import { cityCoordinates } from "@/lib/locations";
+import { cityCoordinates, getStateLabel, getCityLabel } from "@/lib/locations";
 
 export default function MapViewPage() {
   const { firestore, user } = useFirebase();
@@ -86,7 +86,7 @@ export default function MapViewPage() {
             Localized Issue Map
           </CardTitle>
           <CardDescription>
-            Showing issues reported in <strong>{userData?.city || 'Haridwar'}, {userData?.state || 'Uttarakhand'}</strong>.
+            Showing issues reported in <strong>{getCityLabel(userData?.state, userData?.city)}, {getStateLabel(userData?.state)}</strong>.
           </CardDescription>
         </CardHeader>
         <CardContent>

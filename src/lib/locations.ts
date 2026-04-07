@@ -224,7 +224,6 @@ export const cities: { [key: string]: { value: string, label: string }[] } = {
     "UT": [
         { "value": "haridwar", "label": "Haridwar" },
         { "value": "dehradun", "label": "Dehradun" },
-        { "value": "haridwar", "label": "Haridwar" },
         { "value": "haldwani", "label": "Haldwani" },
         { "value": "roorkee", "label": "Roorkee" }
     ],
@@ -250,3 +249,23 @@ export const cityCoordinates: Record<string, [number, number]> = {
     "jaipur": [26.9124, 75.7873],
     "lucknow": [26.8467, 80.9462]
 };
+
+/**
+ * Returns the human-readable label for a state value (code).
+ */
+export function getStateLabel(stateValue: string | undefined): string {
+    if (!stateValue) return "Unknown State";
+    const state = states.find(s => s.value === stateValue);
+    return state ? state.label : stateValue;
+}
+
+/**
+ * Returns the human-readable label for a city value (slug) within a specific state.
+ */
+export function getCityLabel(stateValue: string | undefined, cityValue: string | undefined): string {
+    if (!stateValue || !cityValue) return "Unknown City";
+    const stateCities = cities[stateValue];
+    if (!stateCities) return cityValue.charAt(0).toUpperCase() + cityValue.slice(1);
+    const city = stateCities.find(c => c.value === cityValue);
+    return city ? city.label : cityValue.charAt(0).toUpperCase() + cityValue.slice(1);
+}

@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Card,
@@ -19,6 +20,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Users, Loader2, Mail, MapPin, Shield } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
 import { collection } from "firebase/firestore"
+import { getStateLabel, getCityLabel } from "@/lib/locations"
 
 export default function UserManagementPage() {
   const { firestore } = useFirebase();
@@ -88,7 +90,7 @@ export default function UserManagementPage() {
                     <TableCell>
                       <div className="flex items-center gap-2 text-xs">
                         <MapPin className="h-3 w-3 text-muted-foreground" />
-                        {user.city}, {user.state}
+                        {getCityLabel(user.state, user.city)}, {getStateLabel(user.state)}
                       </div>
                     </TableCell>
                     <TableCell>
