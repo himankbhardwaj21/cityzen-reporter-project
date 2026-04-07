@@ -1,3 +1,4 @@
+
 'use client';
 import { type ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -9,6 +10,7 @@ import Link from 'next/link';
 import { PlusCircle, Loader2 } from 'lucide-react';
 import { useUser } from '@/firebase';
 import { Logo } from '@/components/icons';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 export default function DashboardLayout({ children }: { children: ReactNode }) {
   const { user, isUserLoading } = useUser();
@@ -46,13 +48,14 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
                         <h1 className="font-semibold text-lg whitespace-nowrap">{pageTitle}</h1>
                     </div>
                 </div>
-                <div className="flex items-center gap-4 ml-auto">
+                <div className="flex items-center gap-2 ml-auto">
                     <Button asChild size="sm" className="gap-2 hidden sm:flex">
                         <Link href="/dashboard/report-issue">
                             <PlusCircle className="h-4 w-4" />
                             Report New Issue
                         </Link>
                     </Button>
+                    <ThemeToggle />
                     <UserNav user={user} />
                 </div>
             </header>
