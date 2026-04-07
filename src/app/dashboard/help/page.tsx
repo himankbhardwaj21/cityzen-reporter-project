@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -27,6 +26,7 @@ const faqs = [
 
 export default function HelpPage() {
   const supportEmail = "cityzensupport@gmail.com";
+  const forumUrl = "https://groups.google.com/g/cityzen-reporter-community";
 
   return (
     <div className="space-y-6 max-w-4xl mx-auto">
@@ -74,8 +74,11 @@ export default function HelpPage() {
                 <p className="text-sm text-muted-foreground mb-4">
                   Join our community groups to discuss local infrastructure and city improvements.
                 </p>
-                <Button className="w-full gap-2" variant="outline">
-                  Join Discussion
+                <Button className="w-full gap-2" variant="outline" asChild>
+                  <a href={forumUrl} target="_blank" rel="noopener noreferrer">
+                    Join Discussion
+                    <ExternalLink className="h-3 w-3" />
+                  </a>
                 </Button>
               </CardContent>
             </Card>
