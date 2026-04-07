@@ -16,9 +16,23 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
-import { Shield, Loader2, Filter, MapPin, Eye, Lock, AlertCircle, Clock, Building2 } from "lucide-react"
+import { 
+  Shield, 
+  Loader2, 
+  Filter, 
+  MapPin, 
+  Eye, 
+  Lock, 
+  AlertCircle, 
+  Clock, 
+  Building2, 
+  CheckCircle2, 
+  AlertTriangle, 
+  Activity,
+  BarChart3
+} from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from "@/firebase"
-import { collectionGroup, query, where, doc, updateDoc } from "firebase/firestore"
+import { collectionGroup, query, where, doc, updateDoc, serverTimestamp } from "firebase/firestore"
 import {
   Select,
   SelectContent,
@@ -36,6 +50,15 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { useToast } from "@/hooks/use-toast"
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart"
+import { Bar, BarChart, CartesianGrid, XAxis, YAxis, ResponsiveContainer, Cell } from "recharts"
+
+const chartConfig = {
+  issues: {
+    label: "Issues",
+    color: "hsl(var(--primary))",
+  },
+};
 
 export default function AdminDashboardPage() {
   const { firestore, user } = useFirebase();
@@ -55,28 +78,29 @@ export default function AdminDashboardPage() {
     
     let q = query(collectionGroup(firestore, 'issueReports'));
     
-    // Filter by location
+    // Admins usually see issues in their jurisdiction
     if (userData.state) q = query(q, where('state', '==', userData.state));
     if (userData.city) q = query(q, where('city', '==', userData.city));
     
     return q;
   }, [firestore, userData]);
 
-  const { data: issues, isLoading: isIssuesLoading, error: issuesError } = useCollection(issuesQuery);
+  const { data: issues, isLoading: isIssuesLoading } = useCollection(issuesQuery);
 
   const handleStatusChange = (userId: string, reportId: string, newStatus: string) => {
     if (!firestore) return;
     const reportDocRef = doc(firestore, 'users', userId, 'issueReports', reportId);
+    const now = new Date().toISOString();
     const updateData = {
         status: newStatus,
-        updatedAt: new Date().toISOString()
+        updatedAt: now
     };
     
     updateDoc(reportDocRef, updateData)
         .then(() => {
             toast({
                 title: "Status Updated",
-                description: `Issue status changed to ${newStatus}.`,
+                description: `Issue status changed to ${newStatus} at ${new Date(now).toLocaleTimeString()}.`,
             });
         })
         .catch(async (error) => {
@@ -98,7 +122,7 @@ export default function AdminDashboardPage() {
 
   if (!userData || userData.role !== 'admin') {
     return (
-        <Card className="border-destructive/50">
+        <Card className="border-destructive/50 max-w-2xl mx-auto mt-12">
             <CardHeader>
                 <CardTitle className="flex items-center gap-2 text-destructive">
                     <Lock className="h-5 w-5" />
@@ -112,26 +136,159 @@ export default function AdminDashboardPage() {
     );
   }
 
-  const filteredIssues = issues 
-    ? [...issues]
-        .filter(i => deptFilter === 'all' || i.departmentId === deptFilter)
-        .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
-    : [];
+  const allIssues = issues || [];
+  const filteredIssues = allIssues
+    .filter(i => deptFilter === 'all' || i.departmentId === deptFilter)
+    .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
 
-  const uniqueDepts = issues ? Array.from(new Set(issues.map(i => i.departmentId))).filter(Boolean) : [];
+  // Analytics Calculation
+  const stats = {
+    total: allIssues.length,
+    pending: allIssues.filter(i => i.status === 'Pending').length,
+    inProgress: allIssues.filter(i => i.status === 'In-progress').length,
+    resolved: allIssues.filter(i => i.status === 'Resolved').length,
+  };
+
+  const deptStats = allIssues.reduce((acc: Record<string, number>, curr) => {
+    const dept = curr.departmentId || 'Unassigned';
+    acc[dept] = (acc[dept] || 0) + 1;
+    return acc;
+  }, {});
+
+  const chartData = Object.entries(deptStats).map(([name, count]) => ({
+    name,
+    issues: count,
+  })).sort((a, b) => b.issues - a.issues);
+
+  const mostActiveDept = chartData.length > 0 ? chartData[0].name : 'N/A';
+  const uniqueDepts = Array.from(new Set(allIssues.map(i => i.departmentId))).filter(Boolean);
 
   return (
     <div className="space-y-6">
+      {/* Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Total Reports</CardTitle>
+            <Activity className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.total}</div>
+            <p className="text-xs text-muted-foreground">Across all departments</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Active (Pending)</CardTitle>
+            <AlertTriangle className="h-4 w-4 text-amber-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-amber-600">{stats.pending}</div>
+            <p className="text-xs text-muted-foreground">Awaiting initial action</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">In Progress</CardTitle>
+            <Clock className="h-4 w-4 text-blue-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-blue-600">{stats.inProgress}</div>
+            <p className="text-xs text-muted-foreground">Currently being resolved</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between pb-2">
+            <CardTitle className="text-sm font-medium">Solved</CardTitle>
+            <CheckCircle2 className="h-4 w-4 text-green-500" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold text-green-600">{stats.resolved}</div>
+            <p className="text-xs text-muted-foreground">Successfully closed</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Graph Visualization */}
+        <Card className="lg:col-span-2">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <BarChart3 className="h-5 w-5" />
+              Departmental Workload
+            </CardTitle>
+            <CardDescription>Number of complaints assigned to each municipal department.</CardDescription>
+          </CardHeader>
+          <CardContent className="h-[300px]">
+            {chartData.length > 0 ? (
+              <ChartContainer config={chartConfig} className="h-full w-full">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
+                    <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.1} />
+                    <XAxis 
+                      dataKey="name" 
+                      tick={{ fontSize: 10 }} 
+                      interval={0} 
+                      angle={-45} 
+                      textAnchor="end"
+                      axisLine={false}
+                      tickLine={false}
+                    />
+                    <YAxis axisLine={false} tickLine={false} />
+                    <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
+                    <Bar dataKey="issues" fill="var(--color-issues)" radius={[4, 4, 0, 0]}>
+                      {chartData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={index === 0 ? "hsl(var(--primary))" : "hsl(var(--primary) / 0.6)"} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </ChartContainer>
+            ) : (
+              <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
+                No data available for visualization.
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        {/* Most Active Info */}
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-sm">Summary Insights</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Most Active Department</p>
+              <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
+                <p className="text-lg font-bold text-primary">{mostActiveDept}</p>
+                <p className="text-xs text-muted-foreground">{deptStats[mostActiveDept] || 0} total complaints</p>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Resolution Rate</p>
+              <div className="flex items-end gap-2">
+                <span className="text-3xl font-bold">
+                  {stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0}%
+                </span>
+                <span className="text-xs text-muted-foreground mb-1">Solved to date</span>
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Main Issue Table */}
       <Card>
         <CardHeader>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="space-y-1">
                 <CardTitle className="flex items-center gap-2">
                     <Shield className="h-5 w-5 text-primary" />
-                    Civic Issue Triage
+                    Issue Triage Center
                 </CardTitle>
                 <CardDescription>
-                    Managing AI-assigned reports for <strong>{userData.city}, {userData.state}</strong>.
+                    Managing reports for <strong>{userData.city}, {userData.state}</strong>.
                 </CardDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -159,7 +316,7 @@ export default function AdminDashboardPage() {
             <div className="text-center p-12 text-muted-foreground border-2 border-dashed rounded-lg">
                 <Filter className="mx-auto h-12 w-12 opacity-20 mb-4" />
                 <p className="text-lg font-medium">No reports found</p>
-                <p className="text-sm">No active reports for the selected filters.</p>
+                <p className="text-sm">Try adjusting your department filter.</p>
             </div>
           ) : (
             <Table>
@@ -223,15 +380,17 @@ export default function AdminDashboardPage() {
                                     <DialogTitle>{issue.category} - {issue.id}</DialogTitle>
                                     <DialogDescription className="flex flex-col gap-1">
                                         <span>Reported on {new Date(issue.createdAt).toLocaleString()}</span>
-                                        {issue.updatedAt && (
-                                            <span className="text-xs text-muted-foreground flex items-center gap-1">
-                                                <Clock className="h-3 w-3" />
-                                                Last updated: {new Date(issue.updatedAt).toLocaleString()}
-                                            </span>
-                                        )}
-                                        <span className="text-xs text-primary font-medium italic flex items-center gap-1">
-                                            Assigned to: {issue.departmentId}
-                                        </span>
+                                        <div className="flex flex-col gap-0.5 mt-1">
+                                          {issue.updatedAt && (
+                                              <span className="text-xs text-primary font-medium flex items-center gap-1">
+                                                  <CheckCircle2 className="h-3 w-3" />
+                                                  Status updated on: {new Date(issue.updatedAt).toLocaleString()}
+                                              </span>
+                                          )}
+                                          <span className="text-[10px] text-muted-foreground italic">
+                                              Assigned to: {issue.departmentId}
+                                          </span>
+                                        </div>
                                     </DialogDescription>
                                 </DialogHeader>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
@@ -244,12 +403,12 @@ export default function AdminDashboardPage() {
                                         </div>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div>
-                                                <h4 className="text-sm font-semibold mb-1">Status</h4>
-                                                <Badge>{issue.status}</Badge>
+                                                <h4 className="text-sm font-semibold mb-1">Location</h4>
+                                                <p className="text-xs text-muted-foreground">{issue.location}</p>
                                             </div>
                                             <div>
-                                                <h4 className="text-sm font-semibold mb-1">Priority</h4>
-                                                <Badge variant="outline">{issue.priority}</Badge>
+                                                <h4 className="text-sm font-semibold mb-1">Jurisdiction</h4>
+                                                <p className="text-xs text-muted-foreground">{issue.city}, {issue.state}</p>
                                             </div>
                                         </div>
                                     </div>
