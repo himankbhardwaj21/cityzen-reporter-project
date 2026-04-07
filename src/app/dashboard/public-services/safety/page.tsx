@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -8,6 +7,7 @@ import { useFirebase, useDoc, useMemoFirebase, useCollection } from "@/firebase"
 import { doc, collection, query, where } from "firebase/firestore";
 import { getLocalizedServices } from "@/lib/public-services-data";
 import { Badge } from "@/components/ui/badge";
+import { getStateLabel, getCityLabel } from "@/lib/locations";
 
 export default function SafetyPage() {
   const { firestore, user } = useFirebase();
@@ -42,13 +42,22 @@ export default function SafetyPage() {
     <div className="space-y-6">
       <Card className="bg-destructive/5 border-destructive/20">
         <CardHeader>
-          <CardTitle className="flex items-center gap-2 text-destructive">
-            <Siren className="h-6 w-6" />
-            Safety & Law Enforcement
-          </CardTitle>
-          <CardDescription>
-            Emergency services and police stations in <strong>{userData?.city || 'Your Area'}</strong>.
-          </CardDescription>
+          <div className="flex items-center justify-between">
+            <div className="space-y-1">
+              <CardTitle className="flex items-center gap-2 text-destructive">
+                <Siren className="h-6 w-6" />
+                Safety & Law Enforcement
+              </CardTitle>
+              <CardDescription>
+                Emergency services and police stations in <strong>{getCityLabel(userData?.state, userData?.city)}</strong>.
+              </CardDescription>
+            </div>
+            {userData && (
+              <Badge variant="outline">
+                {getCityLabel(userData.state, userData.city)}, {getStateLabel(userData.state)}
+              </Badge>
+            )}
+          </div>
         </CardHeader>
       </Card>
 
@@ -84,7 +93,7 @@ export default function SafetyPage() {
                 <Card className="border-dashed col-span-full">
                     <CardContent className="py-12 text-center text-muted-foreground flex flex-col items-center">
                         <Info className="h-8 w-8 opacity-20 mb-2" />
-                        <p>No specific local safety data for {userData?.city}.</p>
+                        <p>No specific local safety data for {getCityLabel(userData?.state, userData?.city)}.</p>
                         <Button variant="outline" className="mt-4" asChild>
                           <a href="https://112.gov.in/" target="_blank" rel="noopener noreferrer">
                             Visit National Safety Portal

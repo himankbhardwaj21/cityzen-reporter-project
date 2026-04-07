@@ -1,4 +1,3 @@
-
 'use client';
 import {
   Card,
@@ -90,7 +89,7 @@ export default function MyReportsPage() {
                     <TableCell className="text-xs">
                         {new Date(report.createdAt).toLocaleDateString()}
                     </TableCell>
-                    <TableCell className="font-medium">{report.category}</TableCell>
+                    <TableCell className="font-medium capitalize">{report.category}</TableCell>
                     <TableCell className="max-w-[200px] truncate">{report.location}</TableCell>
                     <TableCell>
                     <Badge
@@ -98,10 +97,11 @@ export default function MyReportsPage() {
                         report.status === 'Resolved' ? 'default' :
                         report.status === 'In-progress' ? 'secondary' : 'outline'
                         }
-                        className={
+                        className={cn(
+                        "capitalize",
                         report.status === 'Resolved' ? 'bg-green-500/20 text-green-700 border-transparent' :
                         report.status === 'In-progress' ? 'bg-amber-500/20 text-amber-700 border-transparent' : ''
-                        }
+                        )}
                     >
                         {report.status}
                     </Badge>
@@ -121,7 +121,7 @@ export default function MyReportsPage() {
                             </DialogTrigger>
                             <DialogContent className="max-w-2xl">
                                 <DialogHeader>
-                                    <DialogTitle className="flex items-center gap-2">
+                                    <DialogTitle className="flex items-center gap-2 capitalize">
                                       <Tag className="h-5 w-5" />
                                       {report.category}
                                     </DialogTitle>
@@ -163,7 +163,7 @@ export default function MyReportsPage() {
                                         <div className="flex gap-4">
                                             <div>
                                                 <h4 className="text-sm font-semibold mb-1">Status</h4>
-                                                <Badge>{report.status}</Badge>
+                                                <Badge className="capitalize">{report.status}</Badge>
                                             </div>
                                             <div>
                                                 <h4 className="text-sm font-semibold mb-1">Priority</h4>
@@ -203,3 +203,5 @@ export default function MyReportsPage() {
     </Card>
   );
 }
+
+import { cn } from "@/lib/utils";

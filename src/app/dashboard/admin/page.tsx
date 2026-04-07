@@ -1,4 +1,3 @@
-
 'use client';
 import { useState } from 'react';
 import {
@@ -15,7 +14,7 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from "@/table"
+} from "@/components/ui/table"
 import { Badge } from "@/components/ui/badge"
 import { 
   Shield, 
@@ -82,7 +81,6 @@ export default function AdminDashboardPage() {
     
     let q = query(collectionGroup(firestore, 'issueReports'));
     
-    // Admins usually see issues in their jurisdiction
     if (userData.state) q = query(q, where('state', '==', userData.state));
     if (userData.city) q = query(q, where('city', '==', userData.city));
     
@@ -104,7 +102,7 @@ export default function AdminDashboardPage() {
         .then(() => {
             toast({
                 title: "Report Updated",
-                description: `Changes saved successfully at ${new Date(now).toLocaleTimeString()}.`,
+                description: `Changes saved successfully.`,
             });
         })
         .catch(async (error) => {
@@ -152,7 +150,6 @@ export default function AdminDashboardPage() {
   const filteredIssues = allIssues
     .filter(i => deptFilter === 'all' || i.departmentId === deptFilter)
     .sort((a, b) => {
-      // Prioritize aging issues first, then by date
       const agingA = isAging(a.createdAt, a.status);
       const agingB = isAging(b.createdAt, b.status);
       if (agingA && !agingB) return -1;
@@ -160,7 +157,6 @@ export default function AdminDashboardPage() {
       return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
     });
 
-  // Analytics Calculation
   const stats = {
     total: allIssues.length,
     pending: allIssues.filter(i => i.status === 'Pending').length,
@@ -185,7 +181,6 @@ export default function AdminDashboardPage() {
 
   return (
     <div className="space-y-6">
-      {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
@@ -235,7 +230,6 @@ export default function AdminDashboardPage() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Graph Visualization */}
         <Card className="lg:col-span-2">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -277,7 +271,6 @@ export default function AdminDashboardPage() {
           </CardContent>
         </Card>
 
-        {/* Most Active Info */}
         <Card>
           <CardHeader>
             <CardTitle className="text-sm">Summary Insights</CardTitle>
@@ -313,7 +306,6 @@ export default function AdminDashboardPage() {
         </Card>
       </div>
 
-      {/* Main Issue Table */}
       <Card>
         <CardHeader>
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -382,7 +374,7 @@ export default function AdminDashboardPage() {
                             )}
                         </div>
                     </TableCell>
-                    <TableCell className="font-medium text-xs">{issue.category}</TableCell>
+                    <TableCell className="font-medium text-xs capitalize">{issue.category}</TableCell>
                     <TableCell>
                         <Badge variant="outline" className="text-[10px] font-normal border-primary/20 bg-primary/5">
                             {issue.departmentId}
@@ -431,14 +423,14 @@ export default function AdminDashboardPage() {
                             </DialogTrigger>
                             <DialogContent className="max-w-2xl">
                                 <DialogHeader>
-                                    <DialogTitle>{issue.category} - {issue.id}</DialogTitle>
+                                    <DialogTitle className="capitalize">{issue.category} - {issue.id.slice(0, 8)}</DialogTitle>
                                     <DialogDescription className="flex flex-col gap-1">
                                         <span>Reported on {new Date(issue.createdAt).toLocaleString()}</span>
                                         <div className="flex flex-col gap-0.5 mt-1">
                                           {issue.updatedAt && (
                                               <span className="text-xs text-primary font-medium flex items-center gap-1">
                                                   <CheckCircle2 className="h-3 w-3" />
-                                                  Status updated on: {new Date(issue.updatedAt).toLocaleString()}
+                                                  Last activity: {new Date(issue.updatedAt).toLocaleString()}
                                               </span>
                                           )}
                                           <span className="text-[10px] text-muted-foreground italic">

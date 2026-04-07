@@ -1,4 +1,3 @@
-
 'use client';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -8,6 +7,7 @@ import { useFirebase, useDoc, useMemoFirebase, useCollection } from "@/firebase"
 import { doc, collection, query, where } from "firebase/firestore";
 import { getLocalizedServices } from "@/lib/public-services-data";
 import { Badge } from "@/components/ui/badge";
+import { getStateLabel, getCityLabel } from "@/lib/locations";
 
 export default function TransportPage() {
   const { firestore, user } = useFirebase();
@@ -49,12 +49,12 @@ export default function TransportPage() {
                 Transport & Transit Hubs
               </CardTitle>
               <CardDescription>
-                Public transport terminals and information for <strong>{userData?.city || 'Your Area'}</strong>.
+                Public transport terminals and information for <strong>{getCityLabel(userData?.state, userData?.city)}</strong>.
               </CardDescription>
             </div>
             {userData && (
-              <Badge variant="outline" className="capitalize">
-                {userData.city}, {userData.state}
+              <Badge variant="outline">
+                {getCityLabel(userData.state, userData.city)}, {getStateLabel(userData.state)}
               </Badge>
             )}
           </div>
@@ -109,7 +109,7 @@ export default function TransportPage() {
               <Card className="col-span-full border-dashed">
                 <CardContent className="flex flex-col items-center justify-center py-12 text-center">
                   <Info className="h-12 w-12 text-muted-foreground opacity-20 mb-4" />
-                  <p className="text-muted-foreground">No local terminal data available for {userData?.city}.</p>
+                  <p className="text-muted-foreground">No local terminal data available for {getCityLabel(userData?.state, userData?.city)}.</p>
                   <Button className="mt-4" variant="outline" asChild>
                     <a href="https://mparivahan.gov.in/" target="_blank" rel="noopener noreferrer">
                       Access mParivahan Portal
