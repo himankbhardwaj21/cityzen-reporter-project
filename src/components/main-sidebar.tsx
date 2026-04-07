@@ -31,6 +31,9 @@ import {
   User,
   Loader2,
   LogOut,
+  Users,
+  Timer,
+  Globe,
 } from 'lucide-react';
 import { Logo } from '@/components/icons';
 import { User as FirebaseUser, signOut } from 'firebase/auth';
@@ -53,8 +56,12 @@ export const citizenMenu = [
 ];
 
 export const adminMenu = [
-  { href: '/dashboard/admin', label: 'Admin Dashboard', icon: Shield },
+  { href: '/dashboard/admin', label: 'Issue Tracking', icon: Shield },
+  { href: '/dashboard/admin/users', label: 'User Directory', icon: Users },
+  { href: '/dashboard/map-view', label: 'System Map', icon: Map },
   { href: '/dashboard/departments', label: 'Departments', icon: Building },
+  { href: '/dashboard/admin/slas', label: 'SLA Configuration', icon: Timer },
+  { href: '/dashboard/admin/public-services', label: 'Manage Services', icon: Globe },
 ];
 
 export const servicesMenu = [
@@ -151,7 +158,7 @@ export function MainSidebar({ user }: MainSidebarProps) {
                     <SidebarMenuItem key={item.href}>
                       <Link href={item.href} className="w-full">
                         <SidebarMenuButton
-                          isActive={pathname.startsWith(item.href)}
+                          isActive={pathname === item.href}
                           tooltip={item.label}
                         >
                           <item.icon />
