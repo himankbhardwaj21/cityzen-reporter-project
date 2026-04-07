@@ -1,4 +1,3 @@
-
 'use client';
 import { type ReactNode, useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
@@ -50,34 +49,32 @@ export default function DashboardLayout({ children }: { children: ReactNode }) {
   return (
     <SidebarProvider>
       <MainSidebar user={user} />
-      <div className="md:peer-data-[state=collapsed]:peer-data-[variant=inset]:ml-20 transition-all duration-200">
-        <SidebarInset>
-            <header className="flex h-auto min-h-14 flex-wrap items-center justify-between gap-4 border-b bg-background px-4 py-2 sm:px-6 sm:flex-nowrap sticky top-0 z-30">
-                <div className='flex items-center gap-4'>
-                    <SidebarTrigger className="md:hidden" />
-                    <div className="flex items-center gap-2">
-                        <Logo className="h-6 w-6 text-primary" />
-                        <h1 className="font-semibold text-lg whitespace-nowrap">{pageTitle}</h1>
-                    </div>
+      <SidebarInset>
+        <header className="flex h-auto min-h-14 flex-wrap items-center justify-between gap-4 border-b bg-background px-4 py-2 sm:px-6 sm:flex-nowrap sticky top-0 z-30">
+            <div className='flex items-center gap-4'>
+                <SidebarTrigger className="md:hidden" />
+                <div className="flex items-center gap-2">
+                    <Logo className="h-6 w-6 text-primary" />
+                    <h1 className="font-semibold text-lg whitespace-nowrap">{pageTitle}</h1>
                 </div>
-                <div className="flex items-center gap-2 ml-auto">
-                    {!isAdmin && (
-                      <Button asChild size="sm" className="gap-2 hidden sm:flex">
-                          <Link href="/dashboard/report-issue">
-                              <PlusCircle className="h-4 w-4" />
-                              Report New Issue
-                          </Link>
-                      </Button>
-                    )}
-                    <ThemeToggle />
-                    <UserNav user={user} />
-                </div>
-            </header>
-            <main className="flex-1 overflow-auto p-4 sm:p-6">
-                {children}
-            </main>
-        </SidebarInset>
-      </div>
+            </div>
+            <div className="flex items-center gap-2 ml-auto">
+                {!isAdmin && (
+                  <Button asChild size="sm" className="gap-2 hidden sm:flex">
+                      <Link href="/dashboard/report-issue">
+                          <PlusCircle className="h-4 w-4" />
+                          Report New Issue
+                      </Link>
+                  </Button>
+                )}
+                <ThemeToggle />
+                <UserNav user={user} />
+            </div>
+        </header>
+        <main className="flex-1 overflow-auto p-4 sm:p-6">
+            {children}
+        </main>
+      </SidebarInset>
     </SidebarProvider>
   );
 }

@@ -1,4 +1,3 @@
-
 'use client';
 
 import {
@@ -43,7 +42,7 @@ export default function ProfilePage() {
   const isAdmin = userData?.role === 'admin';
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
+    <div className="space-y-6">
       <Card>
         <CardHeader className="relative pb-0">
           <div className="h-32 w-full bg-gradient-to-r from-primary/20 to-accent/20 rounded-t-lg absolute top-0 left-0" />
