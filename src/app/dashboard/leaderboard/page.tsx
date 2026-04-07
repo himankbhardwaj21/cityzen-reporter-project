@@ -189,7 +189,6 @@ export default function LeaderboardPage() {
                         <TableHead className="w-[80px]">Rank</TableHead>
                         <TableHead>User</TableHead>
                         <TableHead className="text-right">Points</TableHead>
-                        <TableHead className="text-right">Redeemable</TableHead>
                         </TableRow>
                     </TableHeader>
                     <TableBody>
@@ -210,9 +209,6 @@ export default function LeaderboardPage() {
                                     <Award className="h-4 w-4 text-amber-400" />
                                     {entry.rewardPoints || 0}
                                 </div>
-                            </TableCell>
-                            <TableCell className="text-right font-medium">
-                                ₹{Math.floor((entry.rewardPoints || 0) / POINTS_PER_RUPEE)}
                             </TableCell>
                         </TableRow>
                         ))}
