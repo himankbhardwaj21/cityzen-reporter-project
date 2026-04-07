@@ -1,3 +1,4 @@
+
 export const states = [
     { "value": "AN", "label": "Andaman and Nicobar Islands" },
     { "value": "AP", "label": "Andhra Pradesh" },
@@ -221,6 +222,7 @@ export const cities: { [key: string]: { value: string, label: string }[] } = {
         { "value": "prayagraj", "label": "Prayagraj" }
     ],
     "UT": [
+        { "value": "haridwar", "label": "Haridwar" },
         { "value": "dehradun", "label": "Dehradun" },
         { "value": "haridwar", "label": "Haridwar" },
         { "value": "haldwani", "label": "Haldwani" },
@@ -233,4 +235,18 @@ export const cities: { [key: string]: { value: string, label: string }[] } = {
         { "value": "asansol", "label": "Asansol" },
         { "value": "siliguri", "label": "Siliguri" }
     ]
+};
+
+export const cityCoordinates: Record<string, [number, number]> = {
+    "haridwar": [29.9457, 78.1642],
+    "new-delhi": [28.6139, 77.2090],
+    "mumbai": [19.0760, 72.8777],
+    "bengaluru": [12.9716, 77.5946],
+    "chennai": [13.0827, 80.2707],
+    "kolkata": [22.5726, 88.3639],
+    "hyderabad": [17.3850, 78.4867],
+    "ahmedabad": [23.0225, 72.5714],
+    "pune": [18.5204, 73.8567],
+    "jaipur": [26.9124, 75.7873],
+    "lucknow": [26.8467, 80.9462]
 };

@@ -124,17 +124,19 @@ export default function MyReportsPage() {
                                       <Tag className="h-5 w-5" />
                                       {report.category}
                                     </DialogTitle>
-                                    <DialogDescription className="space-y-1">
-                                        <div className="flex items-center gap-1">
-                                          <Calendar className="h-3 w-3" />
-                                          Reported on {new Date(report.createdAt).toLocaleString()}
-                                        </div>
-                                        {report.updatedAt && (
-                                            <div className="text-xs text-primary font-medium italic flex items-center gap-1">
-                                                <Clock className="h-3 w-3" />
-                                                Last updated: {new Date(report.updatedAt).toLocaleString()}
+                                    <DialogDescription asChild>
+                                        <div className="space-y-1 text-sm text-muted-foreground">
+                                            <div className="flex items-center gap-1">
+                                              <Calendar className="h-3 w-3" />
+                                              Reported on {new Date(report.createdAt).toLocaleString()}
                                             </div>
-                                        )}
+                                            {report.updatedAt && (
+                                                <div className="text-xs text-primary font-medium italic flex items-center gap-1">
+                                                    <Clock className="h-3 w-3" />
+                                                    Last updated: {new Date(report.updatedAt).toLocaleString()}
+                                                </div>
+                                            )}
+                                        </div>
                                     </DialogDescription>
                                 </DialogHeader>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
@@ -200,4 +202,3 @@ export default function MyReportsPage() {
     </Card>
   );
 }
-

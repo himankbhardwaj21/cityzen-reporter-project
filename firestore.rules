@@ -9,18 +9,14 @@ service cloud.firestore {
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
 
+    // AUTHENTICATED USERS: Can manage their own profiles
     match /users/{userId} {
-      // Users can manage their own profile
       allow get, update, delete: if request.auth != null && request.auth.uid == userId;
-      // Anyone authenticated can list users (for leaderboard)
       allow list: if request.auth != null;
-      // Admins can see any profile
-      allow get: if isAdmin();
-      // Profile creation
       allow create: if request.auth != null;
-
+      
+      // Ownership-based rules for nested issue reports
       match /issueReports/{issueReportId} {
-        // Citizens can only manage their own reports
         allow list, create, get, update, delete: if request.auth != null && request.auth.uid == userId;
 
         match /upvotes/{upvoteId} {
@@ -30,15 +26,11 @@ service cloud.firestore {
       }
     }
 
-    // Collection Group rules for Map View and Admin oversight
-    // Explicitly allow list/get for the collectionGroup query
-    // Deployment trigger: 2024-05-24T12:00:00Z
+    // COLLECTION GROUP: High-priority recursive rule for issue reports.
+    // This allows Map View clusters and Admin management dashboards to function.
+    // Deployment trigger: 2024-05-24T18:30:00Z (Force refresh)
     match /{path=**}/issueReports/{issueReportId} {
-      // Citizens need to list reports for Map View hotspots
-      // Admins need to list/get all reports for management
       allow list, get: if request.auth != null;
-      
-      // Only admins can update status via the dashboard
       allow update: if isAdmin();
     }
 
