@@ -15,9 +15,9 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Badge } from "@/badge"
+import { Badge } from "@/components/ui/badge"
 import { Shield, Loader2, Filter, MapPin, Eye, Lock, AlertCircle, Clock, Building2 } from "lucide-react"
-import { useCollection, useFirebase, useMemoFirebase, useDoc } from "@/firebase"
+import { useCollection, useFirebase, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from "@/firebase"
 import { collectionGroup, query, where, doc, updateDoc } from "firebase/firestore"
 import {
   Select,
@@ -64,26 +64,28 @@ export default function AdminDashboardPage() {
 
   const { data: issues, isLoading: isIssuesLoading, error: issuesError } = useCollection(issuesQuery);
 
-  const handleStatusChange = async (userId: string, reportId: string, newStatus: string) => {
+  const handleStatusChange = (userId: string, reportId: string, newStatus: string) => {
     if (!firestore) return;
-    try {
-        const reportDocRef = doc(firestore, 'users', userId, 'issueReports', reportId);
-        await updateDoc(reportDocRef, {
-            status: newStatus,
-            updatedAt: new Date().toISOString()
+    const reportDocRef = doc(firestore, 'users', userId, 'issueReports', reportId);
+    const updateData = {
+        status: newStatus,
+        updatedAt: new Date().toISOString()
+    };
+    
+    updateDoc(reportDocRef, updateData)
+        .then(() => {
+            toast({
+                title: "Status Updated",
+                description: `Issue status changed to ${newStatus}.`,
+            });
+        })
+        .catch(async (error) => {
+            errorEmitter.emit('permission-error', new FirestorePermissionError({
+                path: reportDocRef.path,
+                operation: 'update',
+                requestResourceData: updateData
+            }));
         });
-        toast({
-            title: "Status Updated",
-            description: `Issue status changed to ${newStatus}.`,
-        });
-    } catch (error) {
-        console.error("Error updating status:", error);
-        toast({
-            variant: "destructive",
-            title: "Update Failed",
-            description: "Could not update the issue status.",
-        });
-    }
   };
 
   if (isUserLoading) {
@@ -221,6 +223,12 @@ export default function AdminDashboardPage() {
                                     <DialogTitle>{issue.category} - {issue.id}</DialogTitle>
                                     <DialogDescription className="flex flex-col gap-1">
                                         <span>Reported on {new Date(issue.createdAt).toLocaleString()}</span>
+                                        {issue.updatedAt && (
+                                            <span className="text-xs text-muted-foreground flex items-center gap-1">
+                                                <Clock className="h-3 w-3" />
+                                                Last updated: {new Date(issue.updatedAt).toLocaleString()}
+                                            </span>
+                                        )}
                                         <span className="text-xs text-primary font-medium italic flex items-center gap-1">
                                             Assigned to: {issue.departmentId}
                                         </span>
