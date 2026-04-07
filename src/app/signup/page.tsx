@@ -30,6 +30,7 @@ import { useRouter } from 'next/navigation';
 import { Loader2, Globe, MapPin } from 'lucide-react';
 import { useState } from 'react';
 import { states, cities } from '@/lib/locations';
+import { ThemeToggle } from '@/components/theme-toggle';
 
 const formSchema = z.object({
   displayName: z.string().min(1, { message: 'Please enter your name.' }),
@@ -101,7 +102,11 @@ export default function SignupPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-background p-4 py-12">
+    <div className="relative flex min-h-screen items-center justify-center bg-background p-4 py-12">
+      <div className="absolute top-4 right-4">
+        <ThemeToggle />
+      </div>
+
       <div className="w-full max-w-md space-y-8">
         <div className="text-center">
           <Logo className="mx-auto h-16 w-16 text-primary" />
