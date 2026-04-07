@@ -1,6 +1,5 @@
-
 'use client';
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -24,7 +23,7 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { Camera, FileImage, Loader2, MapPin, Tag, Globe } from 'lucide-react';
+import { Camera, FileImage, Loader2, MapPin, Tag, BrainCircuit } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { suggestIssueTypeFromImage } from '@/ai/flows/suggest-issue-type-from-image';
 import { predictIssueSeverity } from '@/ai/flows/predict-issue-severity';
@@ -64,7 +63,6 @@ export default function ReportIssuePage() {
   const [isAiLoading, setIsAiLoading] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
-  // Get user profile for location
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
@@ -92,20 +90,16 @@ export default function ReportIssuePage() {
         
         setIsAiLoading(true);
         try {
-            const [suggestion, severity] = await Promise.all([
-                suggestIssueTypeFromImage({ photoDataUri: dataUri }),
-                predictIssueSeverity({ photoDataUri: dataUri, description: form.getValues('description') })
-            ]);
+            const suggestion = await suggestIssueTypeFromImage({ photoDataUri: dataUri });
 
             if (suggestion.suggestedIssueType && issueCategories.includes(suggestion.suggestedIssueType)) {
                 form.setValue('category', suggestion.suggestedIssueType);
             }
-            if(severity.severity) {
-                toast({
-                    title: "AI Analysis Complete",
-                    description: `Issue categorized as '${suggestion.suggestedIssueType}' with ${severity.severity} severity.`,
-                  });
-            }
+            
+            toast({
+                title: "AI Analysis Complete",
+                description: `Issue visually identified as '${suggestion.suggestedIssueType}'.`,
+            });
         } catch (error) {
             console.error("AI analysis failed:", error);
         } finally {
@@ -121,7 +115,18 @@ export default function ReportIssuePage() {
 
     try {
         const reportId = crypto.randomUUID();
-        const { suggestedDepartment } = await suggestDepartmentForIssue({ issueDescription: data.description });
+        
+        // AI analyzes details to pick the right department
+        const { suggestedDepartment } = await suggestDepartmentForIssue({ 
+          category: data.category, 
+          description: data.description 
+        });
+
+        // AI predicts severity
+        const { severity } = await predictIssueSeverity({ 
+          photoDataUri: data.image || '', 
+          description: data.description 
+        });
         
         const reportData = {
             id: reportId,
@@ -133,7 +138,7 @@ export default function ReportIssuePage() {
             description: data.description,
             imageUrl: data.image || '',
             status: 'Pending',
-            priority: 'Medium',
+            priority: severity ? severity.charAt(0).toUpperCase() + severity.slice(1) : 'Medium',
             departmentId: suggestedDepartment || 'General Maintenance',
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
@@ -160,7 +165,7 @@ export default function ReportIssuePage() {
 
         toast({
             title: 'Issue Reported!',
-            description: `Your report for ${userData.city} has been submitted. You earned 10 reward points!`,
+            description: `Assigned to ${suggestedDepartment}. You earned 10 points!`,
         });
 
         router.push('/dashboard/my-reports');
@@ -178,7 +183,7 @@ export default function ReportIssuePage() {
       <CardHeader>
         <CardTitle>Report a New Issue</CardTitle>
         <CardDescription>
-          Reporting for <strong>{userData?.city || '...'}, {userData?.state || '...'}</strong>.
+          Reporting for <strong>{userData?.city || '...'}, {userData?.state || '...'}</strong>. AI will triage your report automatically.
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -232,7 +237,7 @@ export default function ReportIssuePage() {
                       <FormLabel>Description</FormLabel>
                       <FormControl>
                         <Textarea
-                          placeholder="Describe the issue in detail."
+                          placeholder="Describe the issue in detail. AI uses this to route to the correct department."
                           className="resize-none"
                           rows={4}
                           {...field}
@@ -257,7 +262,7 @@ export default function ReportIssuePage() {
                   ) : (
                     <div className="text-center text-muted-foreground p-4">
                         <Camera className="mx-auto h-12 w-12" />
-                        <p className="mt-2 text-sm">Upload an image to get AI categorization</p>
+                        <p className="mt-2 text-sm">Upload an image for visual AI analysis</p>
                     </div>
                   )}
                 </div>
@@ -288,7 +293,8 @@ export default function ReportIssuePage() {
                 <Button type="button" variant="ghost" onClick={() => router.back()}>Cancel</Button>
                 <Button type="submit" disabled={form.formState.isSubmitting || !userData}>
                     {form.formState.isSubmitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                    Submit Report & Earn Points
+                    <BrainCircuit className="mr-2 h-4 w-4" />
+                    AI Triage & Submit
                 </Button>
             </div>
           </form>

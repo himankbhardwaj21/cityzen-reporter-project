@@ -12,7 +12,8 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const SuggestDepartmentInputSchema = z.object({
-  issueDescription: z
+  category: z.string().describe('The category of the reported civic issue.'),
+  description: z
     .string()
     .describe('A detailed description of the reported civic issue.'),
 });
@@ -43,11 +44,14 @@ const prompt = ai.definePrompt({
   name: 'suggestDepartmentPrompt',
   input: {schema: SuggestDepartmentInputSchema},
   output: {schema: SuggestDepartmentOutputSchema},
-  prompt: `Given the following description of a civic issue, suggest the most appropriate department to handle it. Also provide a confidence level of the suggestion between 0 and 1.
+  prompt: `You are an expert civic triage officer. Given the category and description of a civic issue, suggest the most appropriate department to handle it. 
+  
+  Possible departments: Electricity Department, Water Supply Department, Waste Management, Road Maintenance (PWD), Public Safety (Police/Fire), Parks & Recreation, Health Department.
 
-Issue Description: {{{issueDescription}}}
+  Issue Category: {{{category}}}
+  Issue Description: {{{description}}}
 
-Please respond in JSON format.
+  Please respond in JSON format with the 'suggestedDepartment' and a 'confidence' score between 0 and 1.
 `,
 });
 
