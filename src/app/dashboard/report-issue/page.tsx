@@ -81,18 +81,50 @@ export default function ReportIssuePage() {
     },
   });
 
+  const compressImage = async (dataUri: string): Promise<string> => {
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        let width = img.width;
+        let height = img.height;
+        const max_size = 1024;
+
+        if (width > height) {
+          if (width > max_size) {
+            height *= max_size / width;
+            width = max_size;
+          }
+        } else {
+          if (height > max_size) {
+            width *= max_size / height;
+            height = max_size;
+          }
+        }
+
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        ctx?.drawImage(img, 0, 0, width, height);
+        resolve(canvas.toDataURL('image/jpeg', 0.7));
+      };
+      img.src = dataUri;
+    });
+  };
+
   const handleImageChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     if (file) {
       const reader = new FileReader();
       reader.onloadend = async () => {
-        const dataUri = reader.result as string;
-        setImagePreview(dataUri);
-        form.setValue('image', dataUri);
+        const rawDataUri = reader.result as string;
+        const compressedDataUri = await compressImage(rawDataUri);
+        setImagePreview(compressedDataUri);
+        form.setValue('image', compressedDataUri);
         
         setIsAiLoading(true);
         try {
-            const suggestion = await suggestIssueTypeFromImage({ photoDataUri: dataUri });
+            const suggestion = await suggestIssueTypeFromImage({ photoDataUri: compressedDataUri });
 
             if (suggestion.suggestedIssueType && issueCategories.includes(suggestion.suggestedIssueType)) {
                 form.setValue('category', suggestion.suggestedIssueType);
@@ -118,17 +150,30 @@ export default function ReportIssuePage() {
     try {
         const reportId = crypto.randomUUID();
         
-        // AI analyzes details to pick the right department
-        const { suggestedDepartment } = await suggestDepartmentForIssue({ 
-          category: data.category, 
-          description: data.description 
-        });
+        let suggestedDept = 'General Maintenance';
+        let predictedPriority = 'Medium';
 
-        // AI predicts severity - ensuring we only pass image if it exists
-        const { severity } = await predictIssueSeverity({ 
-          photoDataUri: data.image || undefined, 
-          description: data.description 
-        });
+        // Try AI triage but fallback if service is busy/unavailable
+        try {
+          const deptResponse = await suggestDepartmentForIssue({ 
+            category: data.category, 
+            description: data.description 
+          });
+          if (deptResponse?.suggestedDepartment) {
+            suggestedDept = deptResponse.suggestedDepartment;
+          }
+
+          const severityResponse = await predictIssueSeverity({ 
+            photoDataUri: data.image || undefined, 
+            description: data.description 
+          });
+          if (severityResponse?.severity) {
+            predictedPriority = severityResponse.severity.charAt(0).toUpperCase() + severityResponse.severity.slice(1);
+          }
+        } catch (aiError) {
+          console.warn("AI Triage service unavailable, using fallbacks:", aiError);
+          // We don't throw here so the user can still submit the report
+        }
         
         const reportData = {
             id: reportId,
@@ -140,8 +185,8 @@ export default function ReportIssuePage() {
             description: data.description,
             imageUrl: data.image || '',
             status: 'Pending',
-            priority: severity ? severity.charAt(0).toUpperCase() + severity.slice(1) : 'Medium',
-            departmentId: suggestedDepartment || 'General Maintenance',
+            priority: predictedPriority,
+            departmentId: suggestedDept,
             createdAt: new Date().toISOString(),
             updatedAt: new Date().toISOString(),
         };
@@ -149,16 +194,18 @@ export default function ReportIssuePage() {
         const reportDocRef = doc(firestore, 'users', user.uid, 'issueReports', reportId);
         const userRef = doc(firestore, 'users', user.uid);
 
-        setDoc(reportDocRef, reportData).catch(async (err) => {
+        // Explicitly await the setDoc to ensure rules are checked and operation finishes
+        await setDoc(reportDocRef, reportData).catch(async (err) => {
             errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: reportDocRef.path,
                 operation: 'create',
                 requestResourceData: reportData
             }));
+            throw err;
         });
 
         // Award reward points for the report
-        setDoc(userRef, { rewardPoints: increment(10) }, { merge: true }).catch(async (err) => {
+        await setDoc(userRef, { rewardPoints: increment(10) }, { merge: true }).catch(async (err) => {
              errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: userRef.path,
                 operation: 'update',
@@ -168,15 +215,16 @@ export default function ReportIssuePage() {
 
         toast({
             title: 'Issue Reported!',
-            description: `Assigned to ${suggestedDepartment}. You earned 10 points!`,
+            description: `Successfully submitted. You earned 10 points!`,
         });
 
         router.push('/dashboard/my-reports');
     } catch (error: any) {
+        console.error("Submission error:", error);
         toast({
             variant: 'destructive',
             title: 'Submission Failed',
-            description: error.message || 'Could not process your report.',
+            description: error.message || 'Could not process your report. Please try again.',
         });
     }
   };
