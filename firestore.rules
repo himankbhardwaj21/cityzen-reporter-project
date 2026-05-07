@@ -6,7 +6,16 @@ service cloud.firestore {
     // Helper to check if the user is an admin.
     function isAdmin() {
       return request.auth != null && 
+             exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
              get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+    }
+
+    // COLLECTION GROUP: High-priority rule for global issue reporting access.
+    // This allows the Map View and Admin Dashboards to query reports across all users.
+    // Deployment trigger: 2024-05-24T20:15:00Z (Force Refresh)
+    match /{path=**}/issueReports/{issueReportId} {
+      allow read: if request.auth != null;
+      allow update: if isAdmin();
     }
 
     // AUTHENTICATED USERS: Can manage their own profiles
@@ -15,38 +24,31 @@ service cloud.firestore {
       allow list: if request.auth != null;
       allow create: if request.auth != null;
       
-      // Ownership-based rules for nested issue reports
+      // Rules for nested issue reports (redundant with CG rule but good for clarity)
       match /issueReports/{issueReportId} {
-        allow list, create, get, update, delete: if request.auth != null && request.auth.uid == userId;
+        allow read, write: if request.auth != null && request.auth.uid == userId;
 
         match /upvotes/{upvoteId} {
-          allow list, create: if request.auth != null;
-          allow delete: if request.auth != null && resource.data.userId == request.auth.uid;
+          allow read, create: if request.auth != null;
+          allow delete: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid);
         }
       }
     }
 
-    // COLLECTION GROUP: High-priority recursive rule for issue reports.
-    // This allows Map View clusters and Admin management dashboards to function.
-    // Deployment trigger: 2024-05-24T18:30:00Z (Force refresh)
-    match /{path=**}/issueReports/{issueReportId} {
-      allow list, get: if request.auth != null;
-      allow update: if isAdmin();
-    }
-
+    // Global collections
     match /departments/{departmentId} {
-      allow get, list: if true;
-      allow create, update, delete: if isAdmin();
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /slas/{slaId} {
-      allow get, list: if true;
-      allow create, update, delete: if isAdmin();
+      allow read: if true;
+      allow write: if isAdmin();
     }
 
     match /publicServices/{publicServiceId} {
-      allow get, list: if true;
-      allow create, update, delete: if isAdmin();
+      allow read: if true;
+      allow write: if isAdmin();
     }
   }
 }
