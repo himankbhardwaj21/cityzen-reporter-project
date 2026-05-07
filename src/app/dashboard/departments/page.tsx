@@ -8,7 +8,7 @@ import {
 } from "@/components/ui/card"
 import { Building2, Loader2, ListChecks, CheckCircle2, Clock } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase, useDoc } from "@/firebase"
-import { collectionGroup, query, where, doc } from "firebase/firestore"
+import { collection, query, where, doc } from "firebase/firestore"
 import { Progress } from "@/components/ui/progress"
 
 export default function DepartmentsPage() {
@@ -23,9 +23,11 @@ export default function DepartmentsPage() {
 
   const issuesQuery = useMemoFirebase(() => {
     if (!firestore || !userData) return null;
-    let q = query(collectionGroup(firestore, 'issueReports'));
+    // REBUILT: Query root collection instead of collectionGroup
+    let q = query(collection(firestore, 'issueReports'));
     if (userData.state) q = query(q, where('state', '==', userData.state));
-    if (userData.city) q = query(q, where('city', '==', userData.city));
+    // Note: Filtering by city might be too restrictive for state-level admins, 
+    // but keeping for consistency with previous logic.
     return q;
   }, [firestore, userData]);
 

@@ -1,4 +1,3 @@
-
 'use client';
 import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -26,7 +25,7 @@ export default function MapViewPage() {
 
   const issuesQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    // Direct query to root collection
+    // REBUILT: Query root collection instead of collectionGroup
     return query(collection(firestore, 'issueReports'));
   }, [firestore]);
 
