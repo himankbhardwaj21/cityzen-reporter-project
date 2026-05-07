@@ -1,4 +1,3 @@
-
 'use client';
 import { useState, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -126,16 +125,18 @@ export default function ReportIssuePage() {
         try {
             const suggestion = await suggestIssueTypeFromImage({ photoDataUri: compressedDataUri });
 
-            if (suggestion.suggestedIssueType && issueCategories.includes(suggestion.suggestedIssueType)) {
-                form.setValue('category', suggestion.suggestedIssueType);
+            if (suggestion.suggestedIssueType) {
+              if (issueCategories.includes(suggestion.suggestedIssueType)) {
+                  form.setValue('category', suggestion.suggestedIssueType);
+              }
+              
+              toast({
+                  title: "AI Analysis Complete",
+                  description: `Issue visually identified as '${suggestion.suggestedIssueType}'.`,
+              });
             }
-            
-            toast({
-                title: "AI Analysis Complete",
-                description: `Issue visually identified as '${suggestion.suggestedIssueType}'.`,
-            });
         } catch (error) {
-            console.error("AI analysis failed:", error);
+            console.error("AI analysis UI handler failed (graceful):", error);
         } finally {
             setIsAiLoading(false);
         }
@@ -153,7 +154,7 @@ export default function ReportIssuePage() {
         let suggestedDept = 'General Maintenance';
         let predictedPriority = 'Medium';
 
-        // Try AI triage but fallback if service is busy/unavailable
+        // Try AI triage. Flows now have internal try/catch with defaults.
         try {
           const deptResponse = await suggestDepartmentForIssue({ 
             category: data.category, 
@@ -171,8 +172,7 @@ export default function ReportIssuePage() {
             predictedPriority = severityResponse.severity.charAt(0).toUpperCase() + severityResponse.severity.slice(1);
           }
         } catch (aiError) {
-          console.warn("AI Triage service unavailable, using fallbacks:", aiError);
-          // We don't throw here so the user can still submit the report
+          console.warn("AI Triage client exception (using fallbacks):", aiError);
         }
         
         const reportData = {

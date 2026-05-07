@@ -52,7 +52,14 @@ const suggestIssueTypeFromImageFlow = ai.defineFlow(
     outputSchema: SuggestIssueTypeFromImageOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    try {
+      const {output} = await prompt(input);
+      return output!;
+    } catch (error) {
+      console.error("suggestIssueTypeFromImageFlow failed:", error);
+      return {
+        suggestedIssueType: '', // Return empty string on failure
+      };
+    }
   }
 );

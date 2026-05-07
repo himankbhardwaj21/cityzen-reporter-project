@@ -63,7 +63,15 @@ const predictIssueSeverityFlow = ai.defineFlow(
     outputSchema: PredictIssueSeverityOutputSchema,
   },
   async input => {
-    const {output} = await prompt(input);
-    return output!;
+    try {
+      const {output} = await prompt(input);
+      return output!;
+    } catch (error) {
+      console.error("predictIssueSeverityFlow failed:", error);
+      return {
+        severity: 'medium',
+        reason: 'AI prediction service temporarily unavailable. Defaulted to medium.',
+      };
+    }
   }
 );

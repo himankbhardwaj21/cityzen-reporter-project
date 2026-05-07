@@ -78,7 +78,16 @@ const detectDuplicateIssuesFlow = ai.defineFlow(
     outputSchema: DetectDuplicateIssuesOutputSchema,
   },
   async input => {
-    const {output} = await detectDuplicateIssuesPrompt(input);
-    return output!;
+    try {
+      const {output} = await detectDuplicateIssuesPrompt(input);
+      return output!;
+    } catch (error) {
+      console.error("detectDuplicateIssuesFlow failed:", error);
+      return {
+        isDuplicate: false,
+        confidenceScore: 0,
+        reason: 'Duplicate detection temporarily unavailable due to high demand.',
+      };
+    }
   }
 );
