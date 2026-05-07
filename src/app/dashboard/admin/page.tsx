@@ -68,7 +68,7 @@ export default function AdminDashboardPage() {
   const { toast } = useToast();
   const [deptFilter, setDeptFilter] = useState<string>('all');
 
-  // Fetch user profile to verify role
+  // Fetch user profile to verify role and location
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
@@ -77,13 +77,14 @@ export default function AdminDashboardPage() {
   const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
 
   const issuesQuery = useMemoFirebase(() => {
-    // Only run query if we are sure the user is an admin
+    // Crucial: Only execute the query if we have confirmed the user is an admin
+    // This prevents triggering permission errors during the brief moment before userData is loaded
     if (!firestore || !userData || userData.role !== 'admin') return null;
     
-    // We start with a base collectionGroup query
+    // Admins see all reports, but we use a collectionGroup query to aggregate them
     let q = query(collectionGroup(firestore, 'issueReports'));
     
-    // Admins only see reports for their state to minimize permission surface
+    // Filter by state if assigned to a specific jurisdiction
     if (userData.state) {
         q = query(q, where('state', '==', userData.state));
     }
@@ -133,6 +134,7 @@ export default function AdminDashboardPage() {
     );
   }
 
+  // Handle case where user document doesn't exist or doesn't have permissions
   if (!userData || userData.role !== 'admin') {
     return (
         <div className="p-8">
@@ -143,7 +145,7 @@ export default function AdminDashboardPage() {
                         Access Denied
                     </CardTitle>
                     <CardDescription>
-                        Only verified administrative accounts can access the Issue Triage Center.
+                        Only verified administrative accounts can access the Issue Triage Center. If you just signed up, please wait a moment for your permissions to sync.
                     </CardDescription>
                 </CardHeader>
             </Card>
@@ -337,7 +339,7 @@ export default function AdminDashboardPage() {
             <div className="p-8 text-center border-2 border-dashed border-destructive/20 rounded-lg bg-destructive/5">
                 <AlertCircle className="mx-auto h-8 w-8 text-destructive mb-2" />
                 <p className="text-sm font-medium text-destructive">Connection Interrupted</p>
-                <p className="text-xs text-muted-foreground mt-1">Please refresh the page to reconnect to the database.</p>
+                <p className="text-xs text-muted-foreground mt-1">Please refresh the page to reconnect to the database. Error: {issuesError.message}</p>
             </div>
           ) : filteredIssues.length === 0 ? (
             <div className="text-center p-12 text-muted-foreground border-2 border-dashed rounded-lg">
