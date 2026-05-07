@@ -3,50 +3,59 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper to check if the user is an admin.
+    // Helper functions for common permission checks
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+
     function isAdmin() {
-      return request.auth != null && 
+      return isSignedIn() && 
              exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
-             get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
+             getUserData().role == 'admin';
     }
 
-    // COLLECTION GROUP: High-priority rule for global issue reporting access.
-    // This allows the Map View and Admin Dashboards to query reports across all users.
-    // Deployment trigger: 2024-05-24T20:15:00Z (Force Refresh)
+    // COLLECTION GROUP RULES
+    // These rules are evaluated when using collectionGroup() queries.
+    // This allows the Admin Dashboard and Map View to list reports across all users.
+    // Note: allow read covers both 'get' and 'list' operations.
     match /{path=**}/issueReports/{issueReportId} {
-      allow read: if request.auth != null;
-      allow update: if isAdmin();
+      allow read: if isSignedIn();
+      allow create: if isSignedIn() && request.auth.uid == request.resource.data.userId;
+      allow update: if isAdmin() || (isSignedIn() && request.auth.uid == resource.data.userId);
+      allow delete: if isAdmin();
     }
 
-    // AUTHENTICATED USERS: Can manage their own profiles
+    // USERS COLLECTION
+    // Authenticated users can manage their own profiles and see others' basic info.
     match /users/{userId} {
-      allow get, update, delete: if request.auth != null && request.auth.uid == userId;
-      allow list: if request.auth != null;
-      allow create: if request.auth != null;
+      allow read: if isSignedIn();
+      allow create, update: if isSignedIn() && request.auth.uid == userId;
+      allow delete: if isAdmin();
       
-      // Rules for nested issue reports (redundant with CG rule but good for clarity)
-      match /issueReports/{issueReportId} {
-        allow read, write: if request.auth != null && request.auth.uid == userId;
-
-        match /upvotes/{upvoteId} {
-          allow read, create: if request.auth != null;
-          allow delete: if request.auth != null && (resource == null || resource.data.userId == request.auth.uid);
-        }
+      // Upvotes subcollection
+      match /issueReports/{reportId}/upvotes/{upvoteId} {
+        allow read: if isSignedIn();
+        allow create: if isSignedIn();
+        allow delete: if isSignedIn() && (resource == null || resource.data.userId == request.auth.uid);
       }
     }
 
-    // Global collections
-    match /departments/{departmentId} {
+    // GLOBAL COLLECTIONS
+    match /departments/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    match /slas/{slaId} {
+    match /slas/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
-    match /publicServices/{publicServiceId} {
+    match /publicServices/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
