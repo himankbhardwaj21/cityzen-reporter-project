@@ -18,13 +18,21 @@ import {
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { ListChecks, Award, Hourglass, BarChart3, Loader2, Megaphone } from "lucide-react";
-import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, ResponsiveContainer } from "recharts";
 import { useCollection, useDoc, useFirebase, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, where } from "firebase/firestore";
 import { format, subMonths } from "date-fns";
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
+import { cn } from "@/lib/utils";
+import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
+
+const chartConfig = {
+  issues: {
+    label: "Reports",
+    color: "hsl(var(--primary))",
+  },
+};
 
 export default function DashboardPage() {
   const { firestore, user } = useFirebase();
@@ -57,9 +65,13 @@ export default function DashboardPage() {
     });
     reports.forEach(report => {
       if (report.createdAt) {
-        const reportMonthKey = format(new Date(report.createdAt), 'yyyy-MM');
-        const monthEntry = months.find(m => m.monthKey === reportMonthKey);
-        if (monthEntry) monthEntry.issues += 1;
+        try {
+            const reportMonthKey = format(new Date(report.createdAt), 'yyyy-MM');
+            const monthEntry = months.find(m => m.monthKey === reportMonthKey);
+            if (monthEntry) monthEntry.issues += 1;
+        } catch (e) {
+            console.error("Invalid date in report:", report.createdAt);
+        }
       }
     });
     return months;
@@ -131,14 +143,17 @@ export default function DashboardPage() {
                     </CardTitle>
                     <CardDescription>Number of issues reported over the last 6 months.</CardDescription>
                 </CardHeader>
-                <CardContent className="h-[250px] pt-4">
-                    <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={chartData}>
-                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
-                            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} />
-                            <Bar dataKey="issues" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
-                        </BarChart>
-                    </ResponsiveContainer>
+                <CardContent className="h-[300px] pt-4">
+                    <ChartContainer config={chartConfig} className="h-full w-full">
+                        <ResponsiveContainer width="100%" height="100%">
+                            <BarChart data={chartData}>
+                                <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                                <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: 'currentColor' }} />
+                                <ChartTooltip content={<ChartTooltipContent />} />
+                                <Bar dataKey="issues" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
+                            </BarChart>
+                        </ResponsiveContainer>
+                    </ChartContainer>
                 </CardContent>
             </Card>
             
@@ -155,7 +170,9 @@ export default function DashboardPage() {
                                     <TableCell>
                                         <div className="space-y-1">
                                             <p className="capitalize text-sm font-medium">{report.category}</p>
-                                            <p className="text-[10px] text-muted-foreground">{new Date(report.createdAt).toLocaleDateString()}</p>
+                                            <p className="text-[10px] text-muted-foreground">
+                                                {report.createdAt ? new Date(report.createdAt).toLocaleDateString() : 'N/A'}
+                                            </p>
                                         </div>
                                     </TableCell>
                                     <TableCell className="text-right">
