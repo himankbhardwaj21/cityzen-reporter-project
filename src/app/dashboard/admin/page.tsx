@@ -1,3 +1,4 @@
+
 'use client';
 import { useState } from 'react';
 import {
@@ -77,10 +78,12 @@ export default function AdminDashboardPage() {
   const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
 
   const issuesQuery = useMemoFirebase(() => {
+    // Only run query if we are sure the user is an admin
     if (!firestore || !userData || userData.role !== 'admin') return null;
     
     let q = query(collectionGroup(firestore, 'issueReports'));
     
+    // Admins usually see reports from their jurisdiction
     if (userData.state) q = query(q, where('state', '==', userData.state));
     if (userData.city) q = query(q, where('city', '==', userData.city));
     
@@ -132,17 +135,19 @@ export default function AdminDashboardPage() {
 
   if (!userData || userData.role !== 'admin') {
     return (
-        <Card className="border-destructive/50 max-w-2xl mx-auto mt-12">
-            <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-destructive">
-                    <Lock className="h-5 w-5" />
-                    Access Denied
-                </CardTitle>
-                <CardDescription>
-                    You do not have administrative privileges to view this page.
-                </CardDescription>
-            </CardHeader>
-        </Card>
+        <div className="p-8">
+            <Card className="border-destructive/50 max-w-2xl mx-auto">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2 text-destructive">
+                        <Lock className="h-5 w-5" />
+                        Access Denied
+                    </CardTitle>
+                    <CardDescription>
+                        You do not have administrative privileges to view this page. If you were recently deleted, please sign out and sign up again as an admin.
+                    </CardDescription>
+                </CardHeader>
+            </Card>
+        </div>
     );
   }
 
@@ -343,7 +348,7 @@ export default function AdminDashboardPage() {
             <div className="text-center p-12 text-muted-foreground border-2 border-dashed rounded-lg">
                 <Filter className="mx-auto h-12 w-12 opacity-20 mb-4" />
                 <p className="text-lg font-medium">No reports found</p>
-                <p className="text-sm">Try adjusting your department filter.</p>
+                <p className="text-sm">Try adjusting your department filter or reporting area.</p>
             </div>
           ) : (
             <Table>
