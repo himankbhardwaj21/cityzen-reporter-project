@@ -17,19 +17,14 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
-import { ListChecks, Award, Hourglass, BarChart3, Loader2 } from "lucide-react";
+import { ListChecks, Award, Hourglass, BarChart3, Loader2, Megaphone } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, ResponsiveContainer } from "recharts";
 import { useCollection, useDoc, useFirebase, useMemoFirebase } from "@/firebase";
 import { collection, doc, query, where } from "firebase/firestore";
 import { format, subMonths } from "date-fns";
-
-const chartConfig = {
-    issues: {
-        label: "Issues",
-        color: "hsl(var(--primary))",
-    },
-};
+import Link from 'next/link';
+import { Button } from '@/components/ui/button';
 
 export default function DashboardPage() {
   const { firestore, user } = useFirebase();
@@ -41,7 +36,6 @@ export default function DashboardPage() {
 
   const reportsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    // Query root collection by userId
     return query(collection(firestore, 'issueReports'), where('userId', '==', user.uid));
   }, [firestore, user]);
 
@@ -51,6 +45,7 @@ export default function DashboardPage() {
   const stats = {
     total: reports?.length || 0,
     resolved: reports?.filter(r => r.status === 'Resolved').length || 0,
+    pending: reports?.filter(r => r.status === 'Pending').length || 0,
     points: userData?.rewardPoints || 0
   };
 
@@ -70,39 +65,129 @@ export default function DashboardPage() {
     return months;
   }, [reports]);
 
+  if (userLoading || reportsLoading) {
+    return (
+        <div className="flex h-[60vh] items-center justify-center">
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
-        <div className="grid gap-4 md:grid-cols-3">
-            <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Reports</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold">{stats.total}</div></CardContent></Card>
-            <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Resolved</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold">{stats.resolved}</div></CardContent></Card>
-            <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Points</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold text-primary">{stats.points}</div></CardContent></Card>
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <Card>
+                <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium flex items-center justify-between">
+                        Total Reports
+                        <Megaphone className="h-4 w-4 text-muted-foreground" />
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold">{stats.total}</div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium flex items-center justify-between">
+                        Resolved
+                        <ListChecks className="h-4 w-4 text-green-500" />
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold text-green-600">{stats.resolved}</div>
+                </CardContent>
+            </Card>
+            <Card>
+                <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium flex items-center justify-between">
+                        Pending
+                        <Hourglass className="h-4 w-4 text-amber-500" />
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold text-amber-600">{stats.pending}</div>
+                </CardContent>
+            </Card>
+            <Card className="bg-primary/5 border-primary/20">
+                <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium flex items-center justify-between text-primary">
+                        Reward Points
+                        <Award className="h-4 w-4 text-primary" />
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <div className="text-2xl font-bold text-primary">{stats.points}</div>
+                </CardContent>
+            </Card>
         </div>
 
         <div className="grid gap-4 lg:grid-cols-7">
             <Card className="lg:col-span-4">
-                <CardHeader><CardTitle>Activity</CardTitle></CardHeader>
-                <CardContent className="h-[250px]">
+                <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                        <BarChart3 className="h-5 w-5 text-primary" />
+                        Reporting Activity
+                    </CardTitle>
+                    <CardDescription>Number of issues reported over the last 6 months.</CardDescription>
+                </CardHeader>
+                <CardContent className="h-[250px] pt-4">
                     <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={chartData}>
-                            <XAxis dataKey="month" hide />
-                            <Bar dataKey="issues" fill="hsl(var(--primary))" radius={4} />
+                            <CartesianGrid strokeDasharray="3 3" vertical={false} />
+                            <XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: '#888' }} />
+                            <Bar dataKey="issues" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                         </BarChart>
                     </ResponsiveContainer>
                 </CardContent>
             </Card>
+            
             <Card className="lg:col-span-3">
-                <CardHeader><CardTitle>Recent</CardTitle></CardHeader>
+                <CardHeader>
+                    <CardTitle>Recent History</CardTitle>
+                    <CardDescription>Your latest submissions and their status.</CardDescription>
+                </CardHeader>
                 <CardContent>
                     <Table>
                         <TableBody>
                             {reports?.slice(0, 5).map(report => (
                                 <TableRow key={report.id}>
-                                    <TableCell className="capitalize text-xs">{report.category}</TableCell>
-                                    <TableCell><Badge variant="outline" className="text-[10px]">{report.status}</Badge></TableCell>
+                                    <TableCell>
+                                        <div className="space-y-1">
+                                            <p className="capitalize text-sm font-medium">{report.category}</p>
+                                            <p className="text-[10px] text-muted-foreground">{new Date(report.createdAt).toLocaleDateString()}</p>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell className="text-right">
+                                        <Badge 
+                                            variant={report.status === 'Resolved' ? 'default' : 'outline'} 
+                                            className={cn(
+                                                "text-[10px] capitalize",
+                                                report.status === 'Resolved' ? "bg-green-500/20 text-green-700 border-transparent" :
+                                                report.status === 'In-progress' ? "bg-blue-500/20 text-blue-700 border-transparent" : ""
+                                            )}
+                                        >
+                                            {report.status}
+                                        </Badge>
+                                    </TableCell>
                                 </TableRow>
                             ))}
+                            {(!reports || reports.length === 0) && (
+                                <TableRow>
+                                    <TableCell colSpan={2} className="text-center py-8 text-muted-foreground text-xs italic">
+                                        No reports found. Start by clicking "Report New Issue".
+                                    </TableCell>
+                                </TableRow>
+                            )}
                         </TableBody>
                     </Table>
+                    {reports && reports.length > 5 && (
+                        <div className="pt-4 text-center">
+                            <Button variant="ghost" size="sm" asChild>
+                                <Link href="/dashboard/my-reports">View All Reports</Link>
+                            </Button>
+                        </div>
+                    )}
                 </CardContent>
             </Card>
         </div>
