@@ -33,7 +33,7 @@ import {
   TimerOff
 } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase, useDoc, errorEmitter, FirestorePermissionError } from "@/firebase"
-import { collectionGroup, query, where, doc, updateDoc } from "firebase/firestore"
+import { query, where, doc, updateDoc, collection } from "firebase/firestore"
 import {
   Select,
   SelectContent,
@@ -68,7 +68,6 @@ export default function AdminDashboardPage() {
   const { toast } = useToast();
   const [deptFilter, setDeptFilter] = useState<string>('all');
 
-  // Fetch user profile to verify role and location
   const userDocRef = useMemoFirebase(() => {
     if (!firestore || !user) return null;
     return doc(firestore, 'users', user.uid);
@@ -77,14 +76,11 @@ export default function AdminDashboardPage() {
   const { data: userData, isLoading: isUserLoading } = useDoc(userDocRef);
 
   const issuesQuery = useMemoFirebase(() => {
-    // Crucial: Only execute the query if we have confirmed the user is an admin
-    // This prevents triggering permission errors during the brief moment before userData is loaded
     if (!firestore || !userData || userData.role !== 'admin') return null;
     
-    // Admins see all reports, but we use a collectionGroup query to aggregate them
-    let q = query(collectionGroup(firestore, 'issueReports'));
+    // Direct query to root collection
+    let q = query(collection(firestore, 'issueReports'));
     
-    // Filter by state if assigned to a specific jurisdiction
     if (userData.state) {
         q = query(q, where('state', '==', userData.state));
     }
@@ -94,9 +90,9 @@ export default function AdminDashboardPage() {
 
   const { data: issues, isLoading: isIssuesLoading, error: issuesError } = useCollection(issuesQuery);
 
-  const handleUpdate = (userId: string, reportId: string, updates: any) => {
+  const handleUpdate = (reportId: string, updates: any) => {
     if (!firestore) return;
-    const reportDocRef = doc(firestore, 'users', userId, 'issueReports', reportId);
+    const reportDocRef = doc(firestore, 'issueReports', reportId);
     const updateData = {
         ...updates,
         updatedAt: new Date().toISOString()
@@ -134,7 +130,6 @@ export default function AdminDashboardPage() {
     );
   }
 
-  // Handle case where user document doesn't exist or doesn't have permissions
   if (!userData || userData.role !== 'admin') {
     return (
         <div className="p-8">
@@ -145,7 +140,7 @@ export default function AdminDashboardPage() {
                         Access Denied
                     </CardTitle>
                     <CardDescription>
-                        Only verified administrative accounts can access the Issue Triage Center. If you just signed up, please wait a moment for your permissions to sync.
+                        Admin credentials required.
                     </CardDescription>
                 </CardHeader>
             </Card>
@@ -189,117 +184,11 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Total Reports</CardTitle>
-            <Activity className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold">{stats.total}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-amber-600">Pending</CardTitle>
-            <AlertTriangle className="h-4 w-4 text-amber-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-amber-600">{stats.pending}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Working</CardTitle>
-            <Clock className="h-4 w-4 text-blue-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-600">{stats.inProgress}</div>
-          </CardContent>
-        </Card>
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-green-600">Resolved</CardTitle>
-            <CheckCircle2 className="h-4 w-4 text-green-500" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-green-600">{stats.resolved}</div>
-          </CardContent>
-        </Card>
-        <Card className="bg-destructive/5 border-destructive/20">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-destructive">Delayed</CardTitle>
-            <TimerOff className="h-4 w-4 text-destructive" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-destructive">{stats.aging}</div>
-          </CardContent>
-        </Card>
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-lg">
-              <BarChart3 className="h-5 w-5" />
-              Departmental Workload
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="h-[300px]">
-            {chartData.length > 0 ? (
-              <ChartContainer config={chartConfig} className="h-full w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData} margin={{ top: 20, right: 30, left: 20, bottom: 60 }}>
-                    <CartesianGrid vertical={false} strokeDasharray="3 3" opacity={0.1} />
-                    <XAxis 
-                      dataKey="name" 
-                      tick={{ fontSize: 10 }} 
-                      interval={0} 
-                      angle={-45} 
-                      textAnchor="end"
-                      axisLine={false}
-                      tickLine={false}
-                    />
-                    <YAxis axisLine={false} tickLine={false} />
-                    <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                    <Bar dataKey="issues" fill="var(--color-issues)" radius={[4, 4, 0, 0]}>
-                      {chartData.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={index === 0 ? "hsl(var(--primary))" : "hsl(var(--primary) / 0.6)"} />
-                      ))}
-                    </Bar>
-                  </BarChart>
-                </ResponsiveContainer>
-              </ChartContainer>
-            ) : (
-              <div className="h-full flex items-center justify-center text-muted-foreground text-sm">
-                No data available for visualization.
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-sm">Summary Insights</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="space-y-2">
-              <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Most Active Department</p>
-              <div className="p-3 bg-primary/5 border border-primary/20 rounded-lg">
-                <p className="text-lg font-bold text-primary">{mostActiveDept}</p>
-                <p className="text-xs text-muted-foreground">{deptStats[mostActiveDept] || 0} total complaints</p>
-              </div>
-            </div>
-            <div className="space-y-2">
-              <p className="text-xs text-muted-foreground uppercase font-bold tracking-wider">Resolution Rate</p>
-              <div className="flex items-end gap-2">
-                <span className="text-3xl font-bold">
-                  {stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0}%
-                </span>
-                <span className="text-xs text-muted-foreground mb-1">Solved</span>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        <Card><CardContent className="pt-6"><div className="text-xs text-muted-foreground uppercase">Total</div><div className="text-2xl font-bold">{stats.total}</div></CardContent></Card>
+        <Card><CardContent className="pt-6"><div className="text-xs text-amber-600 uppercase">Pending</div><div className="text-2xl font-bold text-amber-600">{stats.pending}</div></CardContent></Card>
+        <Card><CardContent className="pt-6"><div className="text-xs text-blue-600 uppercase">Working</div><div className="text-2xl font-bold text-blue-600">{stats.inProgress}</div></CardContent></Card>
+        <Card><CardContent className="pt-6"><div className="text-xs text-green-600 uppercase">Resolved</div><div className="text-2xl font-bold text-green-600">{stats.resolved}</div></CardContent></Card>
+        <Card className="bg-destructive/5"><CardContent className="pt-6"><div className="text-xs text-destructive uppercase">Delayed</div><div className="text-2xl font-bold text-destructive">{stats.aging}</div></CardContent></Card>
       </div>
 
       <Card>
@@ -317,7 +206,7 @@ export default function AdminDashboardPage() {
             <div className="flex items-center gap-2">
                 <Building2 className="h-4 w-4 text-muted-foreground" />
                 <Select value={deptFilter} onValueChange={setDeptFilter}>
-                    <SelectTrigger className="w-[200px] h-9">
+                    <SelectTrigger className="w-[200px]">
                         <SelectValue placeholder="All Departments" />
                     </SelectTrigger>
                     <SelectContent>
@@ -335,25 +224,12 @@ export default function AdminDashboardPage() {
             <div className="flex justify-center p-12">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
-          ) : issuesError ? (
-            <div className="p-8 text-center border-2 border-dashed border-destructive/20 rounded-lg bg-destructive/5">
-                <AlertCircle className="mx-auto h-8 w-8 text-destructive mb-2" />
-                <p className="text-sm font-medium text-destructive">Connection Interrupted</p>
-                <p className="text-xs text-muted-foreground mt-1">Please refresh the page to reconnect to the database. Error: {issuesError.message}</p>
-            </div>
-          ) : filteredIssues.length === 0 ? (
-            <div className="text-center p-12 text-muted-foreground border-2 border-dashed rounded-lg">
-                <Filter className="mx-auto h-12 w-12 opacity-20 mb-4" />
-                <p className="text-lg font-medium">No reports found</p>
-                <p className="text-sm">No issues reported in this jurisdiction yet.</p>
-            </div>
           ) : (
             <Table>
                 <TableHeader>
                 <TableRow>
                     <TableHead>Reported</TableHead>
                     <TableHead>Category</TableHead>
-                    <TableHead>Department</TableHead>
                     <TableHead>Status</TableHead>
                     <TableHead>Priority</TableHead>
                     <TableHead className="text-right">Actions</TableHead>
@@ -363,29 +239,15 @@ export default function AdminDashboardPage() {
                 {filteredIssues.map((issue) => {
                     const aging = isAging(issue.createdAt, issue.status);
                     return (
-                    <TableRow key={issue.id} className={cn(aging && "bg-destructive/5 hover:bg-destructive/10")}>
-                    <TableCell>
-                        <div className="flex flex-col">
-                            <span className="text-[10px] text-muted-foreground">
-                                {new Date(issue.createdAt).toLocaleDateString()}
-                            </span>
-                            {aging && (
-                                <Badge variant="destructive" className="h-4 px-1 text-[8px] w-fit mt-1 gap-1">
-                                    <TimerOff className="h-2 w-2" /> DELAYED
-                                </Badge>
-                            )}
-                        </div>
+                    <TableRow key={issue.id} className={cn(aging && "bg-destructive/5")}>
+                    <TableCell className="text-[10px] text-muted-foreground">
+                        {new Date(issue.createdAt).toLocaleDateString()}
                     </TableCell>
                     <TableCell className="font-medium text-xs capitalize">{issue.category}</TableCell>
                     <TableCell>
-                        <Badge variant="outline" className="text-[10px] font-normal border-primary/20 bg-primary/5">
-                            {issue.departmentId}
-                        </Badge>
-                    </TableCell>
-                    <TableCell>
                         <Select
                             defaultValue={issue.status}
-                            onValueChange={(v) => handleUpdate(issue.userId, issue.id, { status: v })}
+                            onValueChange={(v) => handleUpdate(issue.id, { status: v })}
                         >
                             <SelectTrigger className="w-[120px] h-8 text-xs">
                                 <SelectValue />
@@ -400,13 +262,9 @@ export default function AdminDashboardPage() {
                     <TableCell>
                         <Select
                             defaultValue={issue.priority}
-                            onValueChange={(v) => handleUpdate(issue.userId, issue.id, { priority: v })}
+                            onValueChange={(v) => handleUpdate(issue.id, { priority: v })}
                         >
-                            <SelectTrigger className={cn(
-                                "w-[100px] h-8 text-xs font-bold",
-                                issue.priority === 'High' ? 'text-destructive' :
-                                issue.priority === 'Medium' ? 'text-blue-600' : 'text-muted-foreground'
-                            )}>
+                            <SelectTrigger className="w-[100px] h-8 text-xs">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
@@ -425,34 +283,15 @@ export default function AdminDashboardPage() {
                             </DialogTrigger>
                             <DialogContent className="max-w-2xl">
                                 <DialogHeader>
-                                    <DialogTitle className="capitalize">{issue.category} - {issue.id.slice(0, 8)}</DialogTitle>
-                                    <DialogDescription className="flex flex-col gap-1">
-                                        <span>Reported on {new Date(issue.createdAt).toLocaleString()}</span>
-                                    </DialogDescription>
+                                    <DialogTitle className="capitalize">{issue.category}</DialogTitle>
                                 </DialogHeader>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
                                     <div className="space-y-4">
-                                        <div>
-                                            <h4 className="text-sm font-semibold mb-1">Description</h4>
-                                            <p className="text-sm text-muted-foreground bg-muted p-3 rounded-md">
-                                                {issue.description}
-                                            </p>
-                                        </div>
-                                        <div>
-                                            <h4 className="text-sm font-semibold mb-1">Location</h4>
-                                            <p className="text-xs text-muted-foreground">{issue.location}</p>
-                                        </div>
+                                        <p className="text-sm bg-muted p-3 rounded-md">{issue.description}</p>
+                                        <p className="text-xs text-muted-foreground">{issue.location}</p>
                                     </div>
                                     <div>
-                                        {issue.imageUrl ? (
-                                            <div className="rounded-lg overflow-hidden border">
-                                                <img src={issue.imageUrl} alt="Issue" className="w-full h-auto object-cover aspect-video" />
-                                            </div>
-                                        ) : (
-                                            <div className="w-full aspect-video bg-muted rounded-lg flex items-center justify-center text-muted-foreground text-sm">
-                                                No image provided
-                                            </div>
-                                        )}
+                                        {issue.imageUrl && <img src={issue.imageUrl} className="rounded-lg border w-full h-auto" />}
                                     </div>
                                 </div>
                             </DialogContent>

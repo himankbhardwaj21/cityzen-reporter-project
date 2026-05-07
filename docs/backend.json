@@ -270,7 +270,7 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profiles. Path-based ownership enables straightforward security rules.",
+          "description": "Stores user profiles.",
           "params": [
             {
               "name": "userId",
@@ -280,18 +280,14 @@
         }
       },
       {
-        "path": "/users/{userId}/issueReports/{issueReportId}",
+        "path": "/issueReports/{issueReportId}",
         "definition": {
           "entityName": "IssueReport",
           "schema": {
             "$ref": "#/backend/entities/IssueReport"
           },
-          "description": "Stores issue reports submitted by users. Enables querying all issue reports for a specific user. Path-based ownership simplifies security rules.",
+          "description": "Stores all civic issue reports at the root level for easy administrative access.",
           "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
             {
               "name": "issueReportId",
               "description": "The unique identifier for the issue report."
@@ -300,18 +296,14 @@
         }
       },
       {
-        "path": "/users/{userId}/issueReports/{issueReportId}/upvotes/{upvoteId}",
+        "path": "/issueReports/{issueReportId}/upvotes/{upvoteId}",
         "definition": {
           "entityName": "Upvote",
           "schema": {
             "$ref": "#/backend/entities/Upvote"
           },
-          "description": "Stores upvotes for an issue report. Enables querying upvotes for a specific issue report.",
+          "description": "Stores upvotes for an issue report.",
           "params": [
-            {
-              "name": "userId",
-              "description": "The unique identifier for the user."
-            },
             {
               "name": "issueReportId",
               "description": "The unique identifier for the issue report."
@@ -372,6 +364,6 @@
         }
       }
     ],
-    "reasoning": "The Firestore structure prioritizes authorization independence and efficient data retrieval. User data is stored under `/users/{userId}` allowing for easy management of user-specific data and direct ownership-based rules. Issue reports are stored under `/users/{userId}/issueReports/{issueReportId}` to establish a clear ownership relationship and enable secure listing of a user's reports.  Department and SLA data are stored in root-level collections (`/departments`, `/slas`) as they are global entities. Public Services are also stored at the root level under `/publicServices` as they are globally accessible. Upvotes are stored as a subcollection of issue reports `/users/{userId}/issueReports/{issueReportId}/upvotes/{upvoteId}` to easily query upvotes for a specific report. This design avoids `get()` calls in security rules, ensuring atomic operations. Segregation of data based on ownership (user-specific data under `/users/{userId}`) supports QAPs by enabling secure listing operations, while global collections allow for efficient retrieval of shared data."
+    "reasoning": "Moving IssueReports to the root level to avoid the complexities and intermittent permission errors associated with Collection Group queries. This flatter structure allows for direct, reliable security rules for both citizens (who only see/edit their own data based on fields) and admins (who can manage all data)."
   }
 }

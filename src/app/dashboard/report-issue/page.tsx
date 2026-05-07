@@ -1,3 +1,4 @@
+
 'use client';
 import { useState, useRef } from 'react';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -136,7 +137,7 @@ export default function ReportIssuePage() {
               });
             }
         } catch (error) {
-            console.error("AI analysis UI handler failed (graceful):", error);
+            console.error("AI analysis UI handler failed:", error);
         } finally {
             setIsAiLoading(false);
         }
@@ -154,7 +155,7 @@ export default function ReportIssuePage() {
         let suggestedDept = 'General Maintenance';
         let predictedPriority = 'Medium';
 
-        // Try AI triage. Flows now have internal try/catch with defaults.
+        // Try AI triage
         try {
           const deptResponse = await suggestDepartmentForIssue({ 
             category: data.category, 
@@ -172,7 +173,7 @@ export default function ReportIssuePage() {
             predictedPriority = severityResponse.severity.charAt(0).toUpperCase() + severityResponse.severity.slice(1);
           }
         } catch (aiError) {
-          console.warn("AI Triage client exception (using fallbacks):", aiError);
+          console.warn("AI Triage fallback used:", aiError);
         }
         
         const reportData = {
@@ -191,10 +192,10 @@ export default function ReportIssuePage() {
             updatedAt: new Date().toISOString(),
         };
 
-        const reportDocRef = doc(firestore, 'users', user.uid, 'issueReports', reportId);
+        // SAVE TO ROOT LEVEL COLLECTION
+        const reportDocRef = doc(firestore, 'issueReports', reportId);
         const userRef = doc(firestore, 'users', user.uid);
 
-        // Explicitly await the setDoc to ensure rules are checked and operation finishes
         await setDoc(reportDocRef, reportData).catch(async (err) => {
             errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: reportDocRef.path,
@@ -204,7 +205,7 @@ export default function ReportIssuePage() {
             throw err;
         });
 
-        // Award reward points for the report
+        // Award reward points
         await setDoc(userRef, { rewardPoints: increment(10) }, { merge: true }).catch(async (err) => {
              errorEmitter.emit('permission-error', new FirestorePermissionError({
                 path: userRef.path,

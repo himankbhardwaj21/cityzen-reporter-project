@@ -1,3 +1,4 @@
+
 'use client';
 import { useMemo } from 'react';
 import {
@@ -20,7 +21,7 @@ import { ListChecks, Award, Hourglass, BarChart3, Loader2 } from "lucide-react";
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 import { Bar, BarChart, CartesianGrid, XAxis, ResponsiveContainer } from "recharts";
 import { useCollection, useDoc, useFirebase, useMemoFirebase } from "@/firebase";
-import { collection, doc } from "firebase/firestore";
+import { collection, doc, query, where } from "firebase/firestore";
 import { format, subMonths } from "date-fns";
 
 const chartConfig = {
@@ -40,7 +41,8 @@ export default function DashboardPage() {
 
   const reportsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'issueReports');
+    // Query root collection by userId
+    return query(collection(firestore, 'issueReports'), where('userId', '==', user.uid));
   }, [firestore, user]);
 
   const { data: userData, isLoading: userLoading } = useDoc(userDocRef);
@@ -52,143 +54,55 @@ export default function DashboardPage() {
     points: userData?.rewardPoints || 0
   };
 
-  // Generate dynamic chart data based on the last 6 months of reports
   const chartData = useMemo(() => {
     if (!reports) return [];
-    
-    // Create an array for the last 6 months
     const months = Array.from({ length: 6 }, (_, i) => {
       const date = subMonths(new Date(), 5 - i);
-      return {
-        month: format(date, 'MMM'),
-        monthKey: format(date, 'yyyy-MM'),
-        issues: 0
-      };
+      return { month: format(date, 'MMM'), monthKey: format(date, 'yyyy-MM'), issues: 0 };
     });
-
-    // Populate issue counts
     reports.forEach(report => {
       if (report.createdAt) {
-        const reportDate = new Date(report.createdAt);
-        const reportMonthKey = format(reportDate, 'yyyy-MM');
+        const reportMonthKey = format(new Date(report.createdAt), 'yyyy-MM');
         const monthEntry = months.find(m => m.monthKey === reportMonthKey);
-        if (monthEntry) {
-          monthEntry.issues += 1;
-        }
+        if (monthEntry) monthEntry.issues += 1;
       }
     });
-
     return months;
   }, [reports]);
 
   return (
     <div className="space-y-6">
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Issues Reported</CardTitle>
-                    <ListChecks className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{reportsLoading ? '...' : stats.total}</div>
-                    <p className="text-xs text-muted-foreground">Lifetime submissions</p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Issues Resolved</CardTitle>
-                    <Hourglass className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{reportsLoading ? '...' : stats.resolved}</div>
-                    <p className="text-xs text-muted-foreground">
-                        {stats.total > 0 ? `${Math.round((stats.resolved / stats.total) * 100)}% resolution rate` : 'No reports yet'}
-                    </p>
-                </CardContent>
-            </Card>
-            <Card>
-                <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                    <CardTitle className="text-sm font-medium">Reward Points</CardTitle>
-                    <Award className="h-4 w-4 text-muted-foreground" />
-                </CardHeader>
-                <CardContent>
-                    <div className="text-2xl font-bold">{userLoading ? '...' : stats.points}</div>
-                    <p className="text-xs text-muted-foreground">₹{Math.floor(stats.points / 10)} redeemable value</p>
-                </CardContent>
-            </Card>
+        <div className="grid gap-4 md:grid-cols-3">
+            <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Reports</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold">{stats.total}</div></CardContent></Card>
+            <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Resolved</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold">{stats.resolved}</div></CardContent></Card>
+            <Card><CardHeader className="pb-2"><CardTitle className="text-sm">Points</CardTitle></CardHeader><CardContent><div className="text-2xl font-bold text-primary">{stats.points}</div></CardContent></Card>
         </div>
 
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+        <div className="grid gap-4 lg:grid-cols-7">
             <Card className="lg:col-span-4">
-                <CardHeader>
-                    <CardTitle className="flex items-center gap-2">
-                        <BarChart3 className="h-5 w-5" />
-                        Reporting Trends
-                    </CardTitle>
-                    <CardDescription>Monthly activity summary.</CardDescription>
-                </CardHeader>
-                <CardContent className="pl-2">
-                    <ChartContainer config={chartConfig} className="h-[250px] w-full">
-                        <ResponsiveContainer>
-                        <BarChart data={chartData} margin={{ top: 20, right: 20, bottom: 5, left: 0 }}>
-                            <CartesianGrid vertical={false} />
-                            <XAxis
-                                dataKey="month"
-                                tickLine={false}
-                                tickMargin={10}
-                                axisLine={false}
-                            />
-                            <ChartTooltip cursor={false} content={<ChartTooltipContent />} />
-                            <Bar dataKey="issues" fill="var(--color-issues)" radius={8} />
+                <CardHeader><CardTitle>Activity</CardTitle></CardHeader>
+                <CardContent className="h-[250px]">
+                    <ResponsiveContainer width="100%" height="100%">
+                        <BarChart data={chartData}>
+                            <XAxis dataKey="month" hide />
+                            <Bar dataKey="issues" fill="hsl(var(--primary))" radius={4} />
                         </BarChart>
-                        </ResponsiveContainer>
-                    </ChartContainer>
+                    </ResponsiveContainer>
                 </CardContent>
             </Card>
             <Card className="lg:col-span-3">
-                <CardHeader>
-                    <CardTitle>Recent Activity</CardTitle>
-                    <CardDescription>Your latest submissions.</CardDescription>
-                </CardHeader>
+                <CardHeader><CardTitle>Recent</CardTitle></CardHeader>
                 <CardContent>
-                    {reportsLoading ? (
-                        <div className="flex justify-center p-4"><Loader2 className="animate-spin" /></div>
-                    ) : !reports || reports.length === 0 ? (
-                        <div className="text-sm text-muted-foreground text-center py-8">No recent reports found.</div>
-                    ) : (
-                        <Table>
-                            <TableHeader>
-                                <TableRow>
-                                    <TableHead>Category</TableHead>
-                                    <TableHead>Status</TableHead>
+                    <Table>
+                        <TableBody>
+                            {reports?.slice(0, 5).map(report => (
+                                <TableRow key={report.id}>
+                                    <TableCell className="capitalize text-xs">{report.category}</TableCell>
+                                    <TableCell><Badge variant="outline" className="text-[10px]">{report.status}</Badge></TableCell>
                                 </TableRow>
-                            </TableHeader>
-                            <TableBody>
-                                {reports.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()).slice(0, 5).map(report => (
-                                    <TableRow key={report.id}>
-                                        <TableCell>
-                                            <div className="font-medium capitalize">{report.category}</div>
-                                            <div className="text-xs text-muted-foreground">{new Date(report.createdAt).toLocaleDateString()}</div>
-                                        </TableCell>
-                                        <TableCell>
-                                            <Badge 
-                                                variant={
-                                                    report.status === 'Resolved' ? 'default' : 
-                                                    report.status === 'In-progress' ? 'secondary' : 'outline'
-                                                }
-                                                className={
-                                                    report.status === 'Resolved' ? 'bg-green-500/20 text-green-700 border-transparent' :
-                                                    report.status === 'In-progress' ? 'bg-amber-500/20 text-amber-700 border-transparent' : ''
-                                                }
-                                            >
-                                                {report.status}
-                                            </Badge>
-                                        </TableCell>
-                                    </TableRow>
-                                ))}
-                            </TableBody>
-                        </Table>
-                    )}
+                            ))}
+                        </TableBody>
+                    </Table>
                 </CardContent>
             </Card>
         </div>

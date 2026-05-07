@@ -1,3 +1,4 @@
+
 'use client';
 import {
   Card,
@@ -26,7 +27,7 @@ import {
   Image as ImageIcon
 } from "lucide-react"
 import { useCollection, useFirebase, useMemoFirebase } from "@/firebase"
-import { collection } from "firebase/firestore"
+import { collection, query, where } from "firebase/firestore"
 import {
   Dialog,
   DialogContent,
@@ -44,7 +45,8 @@ export default function MyReportsPage() {
 
   const reportsQuery = useMemoFirebase(() => {
     if (!firestore || !user) return null;
-    return collection(firestore, 'users', user.uid, 'issueReports');
+    // Query the flat root collection filtered by userId
+    return query(collection(firestore, 'issueReports'), where('userId', '==', user.uid));
   }, [firestore, user]);
 
   const { data: reports, isLoading } = useCollection(reportsQuery);
