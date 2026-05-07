@@ -21,7 +21,6 @@ import {
   Shield, 
   Loader2, 
   Filter, 
-  MapPin, 
   Eye, 
   Lock, 
   AlertCircle, 
@@ -81,24 +80,25 @@ export default function AdminDashboardPage() {
     // Only run query if we are sure the user is an admin
     if (!firestore || !userData || userData.role !== 'admin') return null;
     
+    // We start with a base collectionGroup query
     let q = query(collectionGroup(firestore, 'issueReports'));
     
-    // Admins usually see reports from their jurisdiction
-    if (userData.state) q = query(q, where('state', '==', userData.state));
-    if (userData.city) q = query(q, where('city', '==', userData.city));
+    // Admins only see reports for their state to minimize permission surface
+    if (userData.state) {
+        q = query(q, where('state', '==', userData.state));
+    }
     
     return q;
   }, [firestore, userData]);
 
-  const { data: issues, isLoading: isIssuesLoading } = useCollection(issuesQuery);
+  const { data: issues, isLoading: isIssuesLoading, error: issuesError } = useCollection(issuesQuery);
 
   const handleUpdate = (userId: string, reportId: string, updates: any) => {
     if (!firestore) return;
     const reportDocRef = doc(firestore, 'users', userId, 'issueReports', reportId);
-    const now = new Date().toISOString();
     const updateData = {
         ...updates,
-        updatedAt: now
+        updatedAt: new Date().toISOString()
     };
     
     updateDoc(reportDocRef, updateData)
@@ -143,7 +143,7 @@ export default function AdminDashboardPage() {
                         Access Denied
                     </CardTitle>
                     <CardDescription>
-                        You do not have administrative privileges to view this page. If you were recently deleted, please sign out and sign up again as an admin.
+                        Only verified administrative accounts can access the Issue Triage Center.
                     </CardDescription>
                 </CardHeader>
             </Card>
@@ -189,7 +189,7 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-muted-foreground">Total Reports</CardTitle>
+            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Total Reports</CardTitle>
             <Activity className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
@@ -198,7 +198,7 @@ export default function AdminDashboardPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-amber-600">Active (Pending)</CardTitle>
+            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-amber-600">Pending</CardTitle>
             <AlertTriangle className="h-4 w-4 text-amber-500" />
           </CardHeader>
           <CardContent>
@@ -207,7 +207,7 @@ export default function AdminDashboardPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-blue-600">In Progress</CardTitle>
+            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-blue-600">Working</CardTitle>
             <Clock className="h-4 w-4 text-blue-500" />
           </CardHeader>
           <CardContent>
@@ -216,7 +216,7 @@ export default function AdminDashboardPage() {
         </Card>
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-green-600">Solved</CardTitle>
+            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-green-600">Resolved</CardTitle>
             <CheckCircle2 className="h-4 w-4 text-green-500" />
           </CardHeader>
           <CardContent>
@@ -225,7 +225,7 @@ export default function AdminDashboardPage() {
         </Card>
         <Card className="bg-destructive/5 border-destructive/20">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-bold uppercase tracking-wider text-destructive">Delayed (>3 Days)</CardTitle>
+            <CardTitle className="text-[10px] font-bold uppercase tracking-wider text-destructive">Delayed</CardTitle>
             <TimerOff className="h-4 w-4 text-destructive" />
           </CardHeader>
           <CardContent>
@@ -237,11 +237,10 @@ export default function AdminDashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <Card className="lg:col-span-2">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 text-lg">
               <BarChart3 className="h-5 w-5" />
               Departmental Workload
             </CardTitle>
-            <CardDescription>Number of complaints assigned to each municipal department.</CardDescription>
           </CardHeader>
           <CardContent className="h-[300px]">
             {chartData.length > 0 ? (
@@ -294,19 +293,9 @@ export default function AdminDashboardPage() {
                 <span className="text-3xl font-bold">
                   {stats.total > 0 ? Math.round((stats.resolved / stats.total) * 100) : 0}%
                 </span>
-                <span className="text-xs text-muted-foreground mb-1">Solved to date</span>
+                <span className="text-xs text-muted-foreground mb-1">Solved</span>
               </div>
             </div>
-            {stats.aging > 0 && (
-              <div className="p-3 bg-destructive/10 border border-destructive/20 rounded-lg animate-pulse">
-                <p className="text-xs font-bold text-destructive flex items-center gap-1 uppercase">
-                  <AlertCircle className="h-3 w-3" /> Urgent Attention Needed
-                </p>
-                <p className="text-sm text-destructive/80 mt-1">
-                  {stats.aging} complaints are overdue for resolution.
-                </p>
-              </div>
-            )}
           </CardContent>
         </Card>
       </div>
@@ -320,7 +309,7 @@ export default function AdminDashboardPage() {
                     Issue Triage Center
                 </CardTitle>
                 <CardDescription>
-                    Managing reports for <strong>{getCityLabel(userData.state, userData.city)}, {getStateLabel(userData.state)}</strong>.
+                    Reports for <strong>{getCityLabel(userData.state, userData.city)}, {getStateLabel(userData.state)}</strong>.
                 </CardDescription>
             </div>
             <div className="flex items-center gap-2">
@@ -344,11 +333,17 @@ export default function AdminDashboardPage() {
             <div className="flex justify-center p-12">
                 <Loader2 className="h-8 w-8 animate-spin text-primary" />
             </div>
+          ) : issuesError ? (
+            <div className="p-8 text-center border-2 border-dashed border-destructive/20 rounded-lg bg-destructive/5">
+                <AlertCircle className="mx-auto h-8 w-8 text-destructive mb-2" />
+                <p className="text-sm font-medium text-destructive">Connection Interrupted</p>
+                <p className="text-xs text-muted-foreground mt-1">Please refresh the page to reconnect to the database.</p>
+            </div>
           ) : filteredIssues.length === 0 ? (
             <div className="text-center p-12 text-muted-foreground border-2 border-dashed rounded-lg">
                 <Filter className="mx-auto h-12 w-12 opacity-20 mb-4" />
                 <p className="text-lg font-medium">No reports found</p>
-                <p className="text-sm">Try adjusting your department filter or reporting area.</p>
+                <p className="text-sm">No issues reported in this jurisdiction yet.</p>
             </div>
           ) : (
             <Table>
@@ -431,17 +426,6 @@ export default function AdminDashboardPage() {
                                     <DialogTitle className="capitalize">{issue.category} - {issue.id.slice(0, 8)}</DialogTitle>
                                     <DialogDescription className="flex flex-col gap-1">
                                         <span>Reported on {new Date(issue.createdAt).toLocaleString()}</span>
-                                        <div className="flex flex-col gap-0.5 mt-1">
-                                          {issue.updatedAt && (
-                                              <span className="text-xs text-primary font-medium flex items-center gap-1">
-                                                  <CheckCircle2 className="h-3 w-3" />
-                                                  Last activity: {new Date(issue.updatedAt).toLocaleString()}
-                                              </span>
-                                          )}
-                                          <span className="text-[10px] text-muted-foreground italic">
-                                              Assigned to: {issue.departmentId}
-                                          </span>
-                                        </div>
                                     </DialogDescription>
                                 </DialogHeader>
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
@@ -452,15 +436,9 @@ export default function AdminDashboardPage() {
                                                 {issue.description}
                                             </p>
                                         </div>
-                                        <div className="grid grid-cols-2 gap-4">
-                                            <div>
-                                                <h4 className="text-sm font-semibold mb-1">Location</h4>
-                                                <p className="text-xs text-muted-foreground">{issue.location}</p>
-                                            </div>
-                                            <div>
-                                                <h4 className="text-sm font-semibold mb-1">Jurisdiction</h4>
-                                                <p className="text-xs text-muted-foreground">{getCityLabel(issue.state, issue.city)}, {getStateLabel(issue.state)}</p>
-                                            </div>
+                                        <div>
+                                            <h4 className="text-sm font-semibold mb-1">Location</h4>
+                                            <p className="text-xs text-muted-foreground">{issue.location}</p>
                                         </div>
                                     </div>
                                     <div>

@@ -18,9 +18,8 @@ service cloud.firestore {
              getUserData().role == 'admin';
     }
 
-    // COLLECTION GROUP RULES
-    // These rules are required for collectionGroup() queries used in Admin Dashboard and Map View.
-    // They match any collection named 'issueReports' regardless of where it is in the hierarchy.
+    // TOP-LEVEL COLLECTION GROUP RULES
+    // Required for collectionGroup() queries in Admin Dashboard, Map View, and Monitoring.
     match /{path=**}/issueReports/{reportId} {
       allow read: if isSignedIn();
       allow create: if isSignedIn() && request.auth.uid == request.resource.data.userId;
@@ -28,14 +27,13 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // USERS COLLECTION
-    // Manages user profiles and their specific data ownership.
+    // TOP-LEVEL COLLECTIONS
     match /users/{userId} {
       allow read: if isSignedIn();
       allow create, update: if isSignedIn() && request.auth.uid == userId;
       allow delete: if isAdmin();
       
-      // Explicit rules for upvotes subcollection
+      // Subcollection for specific path writes
       match /issueReports/{reportId}/upvotes/{upvoteId} {
         allow read: if isSignedIn();
         allow create: if isSignedIn();
@@ -43,8 +41,6 @@ service cloud.firestore {
       }
     }
 
-    // GLOBAL COLLECTIONS
-    // These are root-level collections for system configuration.
     match /departments/{id} {
       allow read: if true;
       allow write: if isAdmin();
